@@ -1,0 +1,9 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+NH_Raanana_Hadera,hadera,BRT,"מתע""ן 4",חדרה - רעננה (כביש 4),retired,bootstrap_v1_1
+NH_Hadera_Raanana,hadera,BRT,"מתע""ן 4",רעננה - חדרה (כביש 4),retired,bootstrap_v1_1
+OrAkiva_Hadera,hadera,BRT,אור עקיבא - חדרה,אור עקיבא - חדרה,retired,bootstrap_v1_1
+Hadera_OrAkiva,hadera,BRT,אור עקיבא - חדרה,חדרה - אור עקיבא,retired,bootstrap_v1_1
+NH_OP2_2_1,hadera,BRT,עפולה - חדרה,עפולה - חדרה,retired,bootstrap_v1_1
+NH_OP2_2_2,hadera,BRT,עפולה - חדרה,חדרה - עפולה,retired,bootstrap_v1_1
+NH_Hadera_Harish_Bakaa,hadera,BRT,חריש - חדרה,חריש - חדרה,retired,bootstrap_v1_1
+NH_Bakka_Harish_Hadera,hadera,BRT,חריש - חדרה,חדרה - חריש,retired,bootstrap_v1_1

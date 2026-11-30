@@ -1,0 +1,62 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+BRT1-2,tel_aviv,BRT,קו חום מזרחי,"לוד-תחנה מרכזית ראשל""צ",active,bootstrap_v1_1
+BRT1-1,tel_aviv,BRT,קו חום מזרחי,"תחנה מרכזית ראשל""צ-לוד",active,bootstrap_v1_1
+RH-GY1,tel_aviv,BRT,רחובות-גן יבנה,רחובות-גן יבנה (דרך אשדוד),active,bootstrap_v1_1
+BRT-2,tel_aviv,BRT,"אריאל-כפר קאסם-פ""ת","פ""ת-כפר קאסם",active,bootstrap_v1_1
+BRT-1,tel_aviv,BRT,"אריאל-כפר קאסם-פ""ת","כפר קאסם-פ""ת",active,bootstrap_v1_1
+RG-RH1,tel_aviv,BRT,"כפר קאסם-ר""ג","כפר קאסם-ר""ג",active,bootstrap_v1_1
+RG-RH2,tel_aviv,BRT,ראש העין-רמת גן,ראש העין-רמת גן,active,bootstrap_v1_1
+RH-RG1,tel_aviv,BRT,"כפר קאסם-ר""ג","ר""ג-כפר קאסם",active,bootstrap_v1_1
+RH-RG2,tel_aviv,BRT,ראש העין-רמת גן,רמת גן-ראש העין,active,bootstrap_v1_1
+RH-GY2,tel_aviv,BRT,רחובות-גן יבנה,גן יבנה-רחובות (דרך אשדוד),active,bootstrap_v1_1
+ART2-2,tel_aviv,LRT,קו חום מערבי 2,"אסף הרופא-חוף ראשל""צ",active,bootstrap_v1_1
+Red-S,tel_aviv,LRT,קו אדום 1,"פ""ת-ראשל""צ",active,bootstrap_v1_1
+Red-N,tel_aviv,LRT,קו אדום 1,"ראשל""צ-פ""ת",active,bootstrap_v1_1
+Red2-N,tel_aviv,LRT,קו אדום 2,"ראשל""צ-פ""ת (קרית אריה)",active,bootstrap_v1_1
+Red2-S,tel_aviv,LRT,קו אדום 2,"פ""ת (קרית אריה)-ראשל""צ",active,bootstrap_v1_1
+Shut-N,tel_aviv,LRT,קו אדום 3,"ת""א-פ""ת",active,bootstrap_v1_1
+Shut-S,tel_aviv,LRT,קו אדום 3,"פ""ת-ת""א",active,bootstrap_v1_1
+LRT-L1,tel_aviv,LRT,"רק""ל כביש 4",נתניה-אשדוד,active,bootstrap_v1_1
+LRT-L2,tel_aviv,LRT,"רק""ל כביש 4",אשדוד-נתניה,active,bootstrap_v1_1
+Me03-R,tel_aviv,Metro,מטרו 3 טבעתי,בת ים-הרצליה,active,bootstrap_v1_1
+Grn1-N,tel_aviv,LRT,קו ירוק 1,"ראשל""צ-עתידים",active,bootstrap_v1_1
+Grn1-S,tel_aviv,LRT,קו ירוק 1,"עתידים-ראשל""צ",active,bootstrap_v1_1
+Grn3-S,tel_aviv,LRT,קו ירוק 3,"אונ' ת""א-חולון",active,bootstrap_v1_1
+Grn3-N,tel_aviv,LRT,קו ירוק 3,"חולון-אונ' ת""א",active,bootstrap_v1_1
+Grn2-N,tel_aviv,LRT,קו ירוק 2,חולון-הרצליה,active,bootstrap_v1_1
+Grn2-S,tel_aviv,LRT,קו ירוק 2,הרצליה-חולון,active,bootstrap_v1_1
+Mgt1-E,tel_aviv,LRT,קו סגול 1,בר אילן-סבידור,active,bootstrap_v1_1
+Mgt2-E,tel_aviv,LRT,קו סגול 2,יהוד-סבידור,active,bootstrap_v1_1
+Mgt1-W,tel_aviv,LRT,קו סגול 1,סבידור-בר אילן,active,bootstrap_v1_1
+Mgt2-W,tel_aviv,LRT,קו סגול 2,סבידור-יהוד,active,bootstrap_v1_1
+Mgt3-E,tel_aviv,LRT,קו סגול 3,יהוד-אלנבי,active,bootstrap_v1_1
+Mgt3-W,tel_aviv,LRT,קו סגול 3,אלנבי-יהוד,active,bootstrap_v1_1
+Yelw-N,tel_aviv,BRT,קו צהוב,רצועת הנופש-צומת חולון,active,bootstrap_v1_1
+Yelw-S,tel_aviv,BRT,קו צהוב,צומת חולון-רצועת הנופש,active,bootstrap_v1_1
+BRT2-1,tel_aviv,BRT,קו חום מזרחי 2,אסף הרופא-אירפורט סיטי,active,bootstrap_v1_1
+BRT2-2,tel_aviv,BRT,קו חום מזרחי 2,אירפורט סיטי-אסף הרופא,active,bootstrap_v1_1
+East-S,tel_aviv,LRT,"רק""ל מזרחי",צומת בילו-צומת רעננה,active,bootstrap_v1_1
+ART1-2,tel_aviv,LRT,קו חום מערבי,אסף הרופא-מתחם ה-1000,active,bootstrap_v1_1
+ART1-1,tel_aviv,LRT,קו חום מערבי,מתחם ה-1000-אסף הרופא,active,bootstrap_v1_1
+ART2-1,tel_aviv,LRT,קו חום מערבי 2,"חוף ראשל""צ-אסף הרופא",active,bootstrap_v1_1
+East-N,tel_aviv,LRT,"רק""ל מזרחי",צומת רעננה-צומת בילו,active,bootstrap_v1_1
+Me02-E,tel_aviv,Metro,מטרו 2,וולפסון-סגולה,active,bootstrap_v1_1
+Me02-W,tel_aviv,Metro,מטרו 2,סגולה-וולפסון,active,bootstrap_v1_1
+Me03-L,tel_aviv,Metro,מטרו 3 טבעתי,הרצליה-בת ים,active,bootstrap_v1_1
+Hz-KS2,tel_aviv,BRT,קו ורוד,הרצליה-כפר סבא,active,bootstrap_v1_1
+Hz-KS1,tel_aviv,BRT,קו ורוד,כפר סבא-הרצליה,active,bootstrap_v1_1
+BBEld2,tel_aviv,BRT,"אלעד-פ""ת","פ""ת-אלעד",active,bootstrap_v1_1
+BBEld1,tel_aviv,BRT,"אלעד-פ""ת","אלעד-פ""ת",active,bootstrap_v1_1
+Light-Blue_S,tel_aviv,LRT,,,active,bootstrap_v1_1
+Turquoise_N,tel_aviv,LRT,,,active,bootstrap_v1_1
+Turquoise_S,tel_aviv,LRT,,,active,bootstrap_v1_1
+BluRT1,tel_aviv,BRT,קו כחול,צומת בילו-צומת חולון,active,bootstrap_v1_1
+BluRT2,tel_aviv,BRT,קו כחול,צומת חולון-צומת בילו,active,bootstrap_v1_1
+M1-KS-LOD,tel_aviv,Metro,מטרו 1-1 - דרום,כפר סבא-לוד (דרך רעננה),active,bootstrap_v1_1
+M1-LOD-KS,tel_aviv,Metro,מטרו 1-1 - צפון,לוד-כפר סבא (דרך רעננה),active,bootstrap_v1_1
+M1-RA-RE,tel_aviv,Metro,מטרו 1-2 - דרום,רעננה-רחובות,active,bootstrap_v1_1
+M1-RE-RA,tel_aviv,Metro,מטרו 1-2 - צפון,רחובות-רעננה,active,bootstrap_v1_1
+BlueRT1,tel_aviv,BRT,קו כחול,צומת בילו-צומת חולון,retired,bootstrap_v1_1
+BlueRT2,tel_aviv,BRT,קו כחול,צומת חולון-צומת בילו,retired,bootstrap_v1_1
+L2-N,tel_aviv,LRT,אשדוד-יבנה,אשדוד-יבנה (דרך הנמל),retired,bootstrap_v1_1
+L2-S,tel_aviv,LRT,אשדוד-יבנה,יבנה-אשדוד (דרך הנמל),retired,bootstrap_v1_1

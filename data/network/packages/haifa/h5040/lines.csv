@@ -1,0 +1,89 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+m0620a,haifa,BRT,מטרונית 6,טירת כרמל-יגור,active,bootstrap_v1_1
+m0510a,haifa,BRT,מטרונית 5,הדר-יגור,active,bootstrap_v1_1
+m0520a,haifa,BRT,מטרונית 5,יגור-הדר,active,bootstrap_v1_1
+m0610a,haifa,BRT,מטרונית 6,יגור-טירת כרמל,active,bootstrap_v1_1
+m0320a,haifa,BRT,מטרונית 3,הדר - מרכזית הקריות,active,bootstrap_v1_1
+m0310a,haifa,BRT,מטרונית 3,מרכזית הקריות - הדר,active,bootstrap_v1_1
+m0910a,haifa,BRT,מטרונית 9,טכניון-בת גלים,active,bootstrap_v1_1
+m0920a,haifa,BRT,מטרונית 9,בת גלים-טכניון,active,bootstrap_v1_1
+m0120a,haifa,BRT,מטרונית 1,מרכזית הקריות - חוף הכרמל,active,bootstrap_v1_1
+brt031,haifa,BRT,BRT 3,כפר ברוך-נצרת,active,bootstrap_v1_1
+brt032,haifa,BRT,BRT 3,נצרת-כפר ברוך,active,bootstrap_v1_1
+brt041,haifa,BRT,BRT 4,עפולה-נצרת,active,bootstrap_v1_1
+brt042,haifa,BRT,BRT 4,נצרת-עפולה,active,bootstrap_v1_1
+brt011,haifa,BRT,BRT 1,דיר חנא-גילעם,active,bootstrap_v1_1
+brt012,haifa,BRT,BRT 1,גילעם-דיר חנא,active,bootstrap_v1_1
+brt021,haifa,BRT,BRT 2,דיר חנא-כרמיאל,active,bootstrap_v1_1
+brt022,haifa,BRT,BRT 2,כרמיאל-דיר חנא,active,bootstrap_v1_1
+brt051,haifa,BRT,BRT 5,חדרה-באקה אל גרבייה,active,bootstrap_v1_1
+brt052,haifa,BRT,BRT 5,באקה אל גרבייה-חדרה,active,bootstrap_v1_1
+s0110a,haifa,Funicular,כרמלית,כיכר פריז-מרכז הכרמל,active,bootstrap_v1_1
+s0120a,haifa,Funicular,כרמלית,מרכז הכרמל-כיכר פריז,active,bootstrap_v1_1
+c001,haifa,Cable Line,רכבלית,לב המפרץ-אוניברסיטת חיפה,active,bootstrap_v1_1
+c002,haifa,Cable Line,רכבלית,אוניברסיטת חיפה-לב המפרץ,active,bootstrap_v1_1
+lrt02,haifa,LRT,"רק""ל נופית",מרכזית המפרץ-נצרת,active,bootstrap_v1_1
+lrt03,haifa,LRT,"רק""ל נופית",נצרת-חוף הכרמל,active,bootstrap_v1_1
+lrt04,haifa,LRT,"רק""ל נופית",חוף הכרמל-נצרת,active,bootstrap_v1_1
+lrt07,haifa,LRT,"רק""ל",חוף הכרמל (דרך 22)-מרכזית הקריות,active,bootstrap_v1_1
+lrt08,haifa,LRT,"רק""ל",מרכזית הקריות-חוף הכרמל (דרך 22),active,bootstrap_v1_1
+lrt01,haifa,LRT,"רק""ל נופית",נצרת-מרכזית המפרץ,active,bootstrap_v1_1
+lrt05,haifa,LRT,"רק""ל נופית",נצרת-אחיהוד,active,bootstrap_v1_1
+lrt06,haifa,LRT,"רק""ל נופית",אחיהוד-נצרת,active,bootstrap_v1_1
+m0110a,haifa,BRT,מטרונית 1,חוף הכרמל - מרכזית הקריות,active,bootstrap_v1_1
+m0210a,haifa,BRT,מטרונית 2,מרכזית בת גלים - קרית אתא,active,bootstrap_v1_1
+m0220a,haifa,BRT,מטרונית 2,קרית אתא - מרכזית בת גלים,active,bootstrap_v1_1
+m0720a,haifa,BRT,מטרונית 7,מרכזית המפרץ-נאות פרס,active,bootstrap_v1_1
+m0710a,haifa,BRT,מטרונית 7,נאות פרס-מרכזית המפרץ,active,bootstrap_v1_1
+m0410a,haifa,BRT,מטרונית 4,חוף הכרמל (דרך המנהרות) - מרכזית הקריות,active,bootstrap_v1_1
+brt061,haifa,BRT,BRT 6,אור עקיבא-חדרה,active,bootstrap_v1_1
+brt062,haifa,BRT,BRT 6,חדרה-אור עקיבא,active,bootstrap_v1_1
+R1002-2,haifa,BRT,מטרונית 1002,מרכזית הקריות-גילעם (דרך בן גוריון),active,bootstrap_v1_1
+R1002-1,haifa,BRT,מטרונית 1002,גילעם-מרכזית הקריות (דרך בן גוריון),active,bootstrap_v1_1
+R1001-1,haifa,BRT,מטרונית 1001,גילעם-מרכזית הקריות (דרך הקריון),active,bootstrap_v1_1
+R331-1,haifa,BRT,מטרונית 311,גילעם-מרכז הכרמל (דרך המנהרות),active,bootstrap_v1_1
+R331-2,haifa,BRT,מטרונית 311,מרכז הכרמל-גילעם (דרך המנהרות),active,bootstrap_v1_1
+R1001-2,haifa,BRT,מטרונית 1001,מרכזית הקריות-גילעם (דרך הקריון),active,bootstrap_v1_1
+R329-1,haifa,BRT,מטרונית 309,עכו-מרכזית המפרץ,active,bootstrap_v1_1
+R322-2,haifa,BRT,מטרונית 302,מרכזית חוף הכרמל-מרכזית הקריות (דרך המנהרות),active,bootstrap_v1_1
+R321-2,haifa,BRT,מטרונית 301,בת גלים - מרכזית הקריות,active,bootstrap_v1_1
+R322-1,haifa,BRT,מטרונית 302,מרכזית הקריות-מרכזית חוף הכרמל (דרך המנהרות),active,bootstrap_v1_1
+R321-1,haifa,BRT,מטרונית 301,מרכזית הקריות - בת גלים,active,bootstrap_v1_1
+R329-2,haifa,BRT,מטרונית 309,מרכזית המפרץ-עכו,active,bootstrap_v1_1
+R323-2,haifa,BRT,מטרונית 303,הדר-מרכזית הקריות (דרך קרית ים),active,bootstrap_v1_1
+R1003-2,haifa,BRT,מטרונית 1003,"מרכזית הקריות-גילעם (דרך גבעת טל ואח""י אילת)",active,bootstrap_v1_1
+R323-1,haifa,BRT,מטרונית 303,מרכזית הקריות-הדר (דרך קרית ים),active,bootstrap_v1_1
+R1003-1,haifa,BRT,מטרונית 1003,"גילעם-מרכזית הקריות (דרך גבעת טל ואח""י אילת)",active,bootstrap_v1_1
+R327-1,haifa,BRT,מטרונית 307,מרכזית המפרץ-טירת כרמל (דרך ההגנה),active,bootstrap_v1_1
+R330-1,haifa,BRT,מטרונית 310,יגור/רכסים-בת גלים,active,bootstrap_v1_1
+R330-2,haifa,BRT,מטרונית 310,בת גלים-יגור/רכסים,active,bootstrap_v1_1
+R328-1,haifa,BRT,מטרונית 308,מרכזית המפרץ-נאות כרמל (דרך ההגנה),active,bootstrap_v1_1
+R324-2,haifa,BRT,מטרונית 304,מרכזית חוף הכרמל-מרכזית המפרץ (דרך חורב),active,bootstrap_v1_1
+R324-1,haifa,BRT,מטרונית 304,מרכזית המפרץ-מרכזית חוף הכרמל (דרך חורב),active,bootstrap_v1_1
+R327-2,haifa,BRT,מטרונית 307,טירת כרמל-מרכזית המפרץ (דרך ההגנה),active,bootstrap_v1_1
+R328-2,haifa,BRT,מטרונית 308,נאות כרמל-מרכזית המפרץ (דרך ההגנה),active,bootstrap_v1_1
+R325-1,haifa,BRT,מטרונית 305,הטכניון-בת גלים (דרך העצמאות),active,bootstrap_v1_1
+R325-2,haifa,BRT,מטרונית 305,בת גלים-הטכניון (דרך העצמאות),active,bootstrap_v1_1
+R326-2,haifa,BRT,מטרונית 306,דרך צרפת-האוניברסיטה (דרך מרכז הכרמל),active,bootstrap_v1_1
+R326-1,haifa,BRT,מטרונית 306,האוניברסיטה-דרך צרפת (דרך מרכז הכרמל),active,bootstrap_v1_1
+m0810a,haifa,BRT,מטרונית 8,עכו-הדר,active,bootstrap_v1_1
+m0820a,haifa,BRT,מטרונית 8,הדר-עכו,active,bootstrap_v1_1
+m0430a,haifa,BRT,מטרונית 4,מרכזית הקריות - חוף הכרמל (דרך המנהרות),retired,bootstrap_v1_1
+BRT101,haifa,BRT,BRT101,עפולה-חדרה,retired,bootstrap_v1_1
+BRT102,haifa,BRT,BRT101,חדרה-עפולה,retired,bootstrap_v1_1
+BRT103,haifa,BRT,BRT103,רעננה-חדרה,retired,bootstrap_v1_1
+BRT104,haifa,BRT,BRT103,חדרה-רעננה,retired,bootstrap_v1_1
+BRT105,haifa,BRT,BRT105,חדרה-באקה אל גרבייה,retired,bootstrap_v1_1
+BRT106,haifa,BRT,BRT105,באקה אל גרבייה-חדרה,retired,bootstrap_v1_1
+BRT107,haifa,BRT,BRT107,חדרה-אור עקיבא,retired,bootstrap_v1_1
+BRT108,haifa,BRT,BRT107,אור עקיבא-חדרה,retired,bootstrap_v1_1
+m0630a,haifa,BRT,מטרונית 6-2,יגור-בת גלים,retired,bootstrap_v1_1
+m0640a,haifa,BRT,מטרונית 6-2,בת גלים-יגור,retired,bootstrap_v1_1
+m081#a,haifa,BRT,מטרונית 8,טכניון-בת גלים,retired,bootstrap_v1_1
+m082#a,haifa,BRT,מטרונית 8,בת גלים-טכניון,retired,bootstrap_v1_1
+m1010a,haifa,BRT,מטרונית 10,עכו-בת גלים,retired,bootstrap_v1_1
+m1020a,haifa,BRT,מטרונית 10,בת גלים-עכו,retired,bootstrap_v1_1
+m1410a,haifa,BRT,מטרונית 14,מחלף טל - מרכזית הקריות,retired,bootstrap_v1_1
+m1420a,haifa,BRT,מטרונית 14,מרכזית הקריות - מחלף טל,retired,bootstrap_v1_1
+m2010a,haifa,BRT,מטרונית 20,מרכז הכרמל כיוון 1,retired,bootstrap_v1_1
+m2020a,haifa,BRT,מטרונית 20,מרכז הכרמל כיוון 2,retired,bootstrap_v1_1

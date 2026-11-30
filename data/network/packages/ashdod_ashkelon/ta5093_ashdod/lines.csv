@@ -1,0 +1,11 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+BRT_Blue_E,ashdod_ashkelon,BRT,כחול,אשקלון-קרית גת (כחול),active,bootstrap_v1_1
+BRT_Blue_W,ashdod_ashkelon,BRT,כחול,קרית גת-אשקלון (כחול),active,bootstrap_v1_1
+RedN,ashdod_ashkelon,LRT,אדום,אשקלון-אשדוד (אדום),active,bootstrap_v1_1
+RedS,ashdod_ashkelon,LRT,אדום,אשדוד-אשקלון (אדום),active,bootstrap_v1_1
+Orange_N,ashdod_ashkelon,LRT,כתום,אשקלון-אשדוד (כתום),active,bootstrap_v1_1
+Orange_S,ashdod_ashkelon,LRT,כתום,אשדוד-אשקלון (כתום),active,bootstrap_v1_1
+GreenN2,ashdod_ashkelon,LRT,ירוק,אשדוד-רחובו,active,bootstrap_v1_1
+GreenS2,ashdod_ashkelon,LRT,ירוק,רחובות-אשדוד,active,bootstrap_v1_1
+Yellow_N,ashdod_ashkelon,LRT,צהוב,יבנה מערב-רחובות (צהוב),active,bootstrap_v1_1
+Yellow_S,ashdod_ashkelon,LRT,צהוב,רחובות-יבנה מערב (צהוב),active,bootstrap_v1_1

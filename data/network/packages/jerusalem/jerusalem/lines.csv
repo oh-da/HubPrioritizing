@@ -1,0 +1,32 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+LRT10,jerusalem,LRT,,,active,bootstrap_v1_1
+BRT11,jerusalem,BRT,BRT מעלה אדומים,מעלה אדומים - גבעת התחמושת (כיוון 1),active,bootstrap_v1_1
+BRT12,jerusalem,BRT,BRT מעלה אדומים,מעלה אדומים - גבעת התחמושת (כיוון 2),active,bootstrap_v1_1
+CC_1,jerusalem,Cable Line,רכבל עיר דוד,רכבל עיר דוד,active,bootstrap_v1_1
+CC_2,jerusalem,Cable Line,רכבל עיר דוד,רכבל עיר דוד,active,bootstrap_v1_1
+LRT101,jerusalem,LRT,חום,חום כיוון 1,active,bootstrap_v1_1
+LRT102,jerusalem,LRT,חום,חום כיוון 2,active,bootstrap_v1_1
+LRT11,jerusalem,LRT,אדום,אדום כיוון 1,active,bootstrap_v1_1
+LRT12,jerusalem,LRT,אדום,אדום כיוון 2,active,bootstrap_v1_1
+LRT21,jerusalem,LRT,אדום מקווקו,אדום מקווקו כיוון 1,active,bootstrap_v1_1
+LRT22,jerusalem,LRT,אדום מקווקו,אדום מקווקו כיוון 2,active,bootstrap_v1_1
+LRT31,jerusalem,LRT,ורוד,ורוד כיוון 1,active,bootstrap_v1_1
+LRT32,jerusalem,LRT,ורוד,ורוד כיוון 2,active,bootstrap_v1_1
+LRT41,jerusalem,LRT,ירוק,ירוק כיוון 1,active,bootstrap_v1_1
+LRT42,jerusalem,LRT,ירוק,ירוק כיוון 2,active,bootstrap_v1_1
+LRT51,jerusalem,LRT,ירוק בהיר,ירוק בהיר כיוון 1,active,bootstrap_v1_1
+LRT52,jerusalem,LRT,ירוק בהיר,ירוק בהיר כיוון 2,active,bootstrap_v1_1
+LRT61,jerusalem,LRT,כחול,כחול כיוון 1,active,bootstrap_v1_1
+LRT62,jerusalem,LRT,כחול,כחול כיוון 2,active,bootstrap_v1_1
+LRT71,jerusalem,LRT,תכלת,תכלת כיוון 1,active,bootstrap_v1_1
+LRT72,jerusalem,LRT,תכלת,תכלת כיוון 2,active,bootstrap_v1_1
+LRT81,jerusalem,LRT,סגול,סגול כיוון 1,active,bootstrap_v1_1
+LRT82,jerusalem,LRT,סגול,סגול כיוון 2,active,bootstrap_v1_1
+MTR11,jerusalem,Metro,מטרו 1-1 (פסגת זאב - הר חומה),פסגת זאב - הר חומה,active,bootstrap_v1_1
+MTR12,jerusalem,Metro,מטרו 1-2 (הר חומה - פסגת זאב),פסגת זאב - הר חומה,active,bootstrap_v1_1
+MTR21,jerusalem,Metro,מטרו 2-1 (נוף ציון - קרית מנחם),נוף ציון - קרית מנחם,active,bootstrap_v1_1
+MTR22,jerusalem,Metro,מטרו 2-2 (קרית מנחם - נוף ציון),נוף ציון - קרית מנחם,active,bootstrap_v1_1
+MTR31,jerusalem,Metro,מטרו 3-1 (גבעת התחמושת - קרית מנחם),גבעת התחמושת - קרית מנחם,active,bootstrap_v1_1
+MTR32,jerusalem,Metro,מטרו 3-2 (קרית מנחם - גבעת התחמושת),גבעת התחמושת - קרית מנחם,active,bootstrap_v1_1
+LRT91,jerusalem,LRT,צהוב,צהוב כיוון 1,retired,bootstrap_v1_1
+LRT92,jerusalem,LRT,צהוב,צהוב כיוון 2,retired,bootstrap_v1_1

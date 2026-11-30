@@ -1,0 +1,85 @@
+﻿kind,line_id,node,detail,needs_planner
+duplicate_line_row,m0610a,,"second row not carried over: מטרונית 6-1 / רכסים-טירת כרמל; the first row is kept, as the pipeline does",no
+duplicate_line_row,m0620a,,"second row not carried over: מטרונית 6-1 / טירת כרמל-רכסים; the first row is kept, as the pipeline does",no
+duplicate_line_row,m0810a,,"second row not carried over: מטרונית 8 / טכניון-בת גלים; the first row is kept, as the pipeline does",no
+duplicate_line_row,m0820a,,"second row not carried over: מטרונית 8 / בת גלים-טכניון; the first row is kept, as the pipeline does",no
+position_snapped,,31634,"2 positions 104 m apart, snapped as the pipeline does: (227921.5, 725239.5) rail_10_1, rail_10_2; (227962.2, 725335.4) rail_7_1, rail_7_2",no
+position_snapped,,36135,"2 positions 0 m apart, snapped as the pipeline does: (208902.6, 750120.8) m0110a, m0120a, m0410a; (208902.6, 750120.8) m0810a, m0820a",no
+position_snapped,,51006,"2 positions 70 m apart, snapped as the pipeline does: (221854.4, 635734.2) LRT10; (221922.6, 635750.5) LRT101, LRT102, LRT11, LRT12, LRT51, LRT52",no
+position_snapped,,51007,"2 positions 71 m apart, snapped as the pipeline does: (222136.8, 635379.7) LRT10; (222201.4, 635409.6) LRT101, LRT102, LRT11, LRT12, LRT51, LRT52",no
+position_snapped,,51009,"2 positions 79 m apart, snapped as the pipeline does: (222277.6, 634749.5) LRT10; (222343.7, 634793.1) LRT101, LRT102, LRT11, LRT12, LRT51, LRT52",no
+position_snapped,,51010,"2 positions 110 m apart, snapped as the pipeline does: (222068.3, 634041.9) LRT10; (222156.4, 634108.5) LRT101, LRT102, LRT11, LRT12, LRT51, LRT52",no
+position_snapped,,51012,"2 positions 85 m apart, snapped as the pipeline does: (221528.2, 633366.9) LRT10; (221595.6, 633419.3) LRT101, LRT102, LRT11, LRT12, LRT31, LRT32",no
+position_snapped,,51013,"2 positions 85 m apart, snapped as the pipeline does: (221605.2, 632621.0) LRT10; (221661.9, 632683.8) LRT101, LRT102, LRT11, LRT12, LRT31, LRT32",no
+position_snapped,,51014,"2 positions 82 m apart, snapped as the pipeline does: (221673.4, 632192.3) LRT10; (221739.5, 632241.3) LRT101, LRT102, LRT11, LRT12, LRT31, LRT32",no
+position_snapped,,51211,"2 positions 79 m apart, snapped as the pipeline does: (221729.6, 637424.3) LRT10; (221791.6, 637473.7) LRT101, LRT102",no
+position_snapped,,51212,"2 positions 108 m apart, snapped as the pipeline does: (221678.0, 637831.1) LRT10; (221780.0, 637797.0) LRT101, LRT102",no
+position_snapped,,51213,"2 positions 71 m apart, snapped as the pipeline does: (221839.2, 638373.6) LRT10; (221884.1, 638318.7) LRT101, LRT102",no
+two_positions,,51216,"2 positions 157 m apart; the first row's position is kept: (221568.1, 638801.8) LRT10; (221704.0, 638880.1) LRT101, LRT102. Decide: one position, or two stations (node_aliases.csv)",yes
+two_positions,,51218,"2 positions 181 m apart; the first row's position is kept: (221120.5, 639613.6) LRT10; (221289.1, 639679.4) LRT101, LRT102. Decide: one position, or two stations (node_aliases.csv)",yes
+position_snapped,,51220,"2 positions 117 m apart, snapped as the pipeline does: (221246.8, 639286.7) LRT10; (221325.1, 639374.2) LRT101, LRT102",no
+two_positions,,51221,"2 positions 156 m apart; the first row's position is kept: (220579.7, 640329.2) LRT10; (220717.5, 640256.7) LRT101, LRT102. Decide: one position, or two stations (node_aliases.csv)",yes
+position_snapped,,51224,"2 positions 129 m apart, snapped as the pipeline does: (221462.6, 640997.2) LRT10; (221591.5, 640987.6) LRT101, LRT102",no
+position_snapped,,51225,"2 positions 21 m apart, snapped as the pipeline does: (220581.1, 640820.7) LRT10; (220602.3, 640823.7) LRT101, LRT102",no
+position_snapped,,51272,"2 positions 21 m apart, snapped as the pipeline does: (222310.6, 632308.8) LRT10; (222294.3, 632322.4) LRT101, LRT102",no
+position_snapped,,51276,"2 positions 81 m apart, snapped as the pipeline does: (221663.3, 636613.0) LRT10; (221708.6, 636679.6) LRT101, LRT102",no
+position_snapped,,512073,"2 positions 10 m apart, snapped as the pipeline does: (176166.0, 640990.7) Light-Blue_S, Turquoise_N, Turquoise_S; (176157.1, 640995.0) GreenN2, GreenS2, Yellow_N, Yellow_S",no
+position_snapped,,512081,"2 positions 95 m apart, snapped as the pipeline does: (175259.7, 639864.8) Turquoise_N, Turquoise_S; (175182.8, 639809.7) GreenN2, GreenS2",no
+position_snapped,,512108,"2 positions 3 m apart, snapped as the pipeline does: (175802.1, 641812.4) Light-Blue_S; (175799.8, 641814.4) Yellow_N, Yellow_S",no
+position_snapped,,512110,"2 positions 21 m apart, snapped as the pipeline does: (179023.0, 644069.8) Light-Blue_S, Turquoise_N, Turquoise_S; (179020.4, 644049.1) GreenN2, GreenS2, Yellow_N, Yellow_S",no
+position_snapped,,512111,"2 positions 1 m apart, snapped as the pipeline does: (181513.9, 646368.5) Light-Blue_S, Turquoise_N, Turquoise_S; (181513.9, 646367.9) GreenN2, GreenS2, Yellow_N, Yellow_S",no
+position_snapped,,512118,"2 positions 59 m apart, snapped as the pipeline does: (177810.0, 642848.3) Light-Blue_S, Turquoise_N, Turquoise_S; (177851.8, 642889.5) GreenN2, GreenS2, Yellow_N, Yellow_S",no
+position_snapped,,512160,"2 positions 9 m apart, snapped as the pipeline does: (181161.4, 645718.4) Light-Blue_S; (181165.0, 645710.5) Yellow_N, Yellow_S",no
+position_snapped,,512161,"2 positions 7 m apart, snapped as the pipeline does: (181664.3, 646425.8) Light-Blue_S, Turquoise_S; (181667.9, 646420.2) GreenN2, GreenS2, Yellow_N, Yellow_S",no
+position_snapped,,512162,"2 positions 10 m apart, snapped as the pipeline does: (178266.8, 643307.7) Light-Blue_S, Turquoise_N, Turquoise_S; (178276.0, 643310.4) GreenN2, GreenS2, Yellow_N, Yellow_S",no
+position_snapped,,512230,"2 positions 9 m apart, snapped as the pipeline does: (175694.3, 641443.8) Light-Blue_S; (175685.0, 641442.8) Yellow_N, Yellow_S",no
+position_snapped,,512231,"2 positions 15 m apart, snapped as the pipeline does: (175879.4, 641011.9) Light-Blue_S; (175865.6, 641007.0) Yellow_N, Yellow_S",no
+position_snapped,,512232,"2 positions 96 m apart, snapped as the pipeline does: (179410.8, 644140.3) Light-Blue_S, Turquoise_N, Turquoise_S; (179325.3, 644097.2) GreenN2, GreenS2, Yellow_N, Yellow_S",no
+position_snapped,,512235,"2 positions 61 m apart, snapped as the pipeline does: (180478.0, 645700.8) Turquoise_N, Turquoise_S; (180512.5, 645751.6) GreenN2, GreenS2",no
+position_snapped,,512236,"2 positions 29 m apart, snapped as the pipeline does: (180910.7, 646157.3) Turquoise_N, Turquoise_S; (180938.0, 646167.2) GreenN2, GreenS2",no
+position_snapped,,512240,"2 positions 14 m apart, snapped as the pipeline does: (175107.2, 642630.1) Light-Blue_S; (175097.5, 642619.4) Yellow_N, Yellow_S",no
+position_snapped,,512241,"2 positions 16 m apart, snapped as the pipeline does: (174987.2, 643596.7) Light-Blue_S; (174985.5, 643581.1) Yellow_N, Yellow_S",no
+position_snapped,,512242,"2 positions 51 m apart, snapped as the pipeline does: (174982.8, 644080.8) Light-Blue_S; (175027.0, 644055.7) Yellow_N, Yellow_S",no
+position_snapped,,512249,"2 positions 35 m apart, snapped as the pipeline does: (174862.3, 643046.4) Light-Blue_S; (174870.3, 643080.8) Yellow_N, Yellow_S",no
+position_snapped,,512267,"2 positions 2 m apart, snapped as the pipeline does: (174937.1, 639596.6) Turquoise_N, Turquoise_S; (174935.5, 639595.3) GreenN2, GreenS2",no
+position_snapped,,512268,"2 positions 26 m apart, snapped as the pipeline does: (175420.1, 640217.7) Turquoise_N, Turquoise_S; (175419.4, 640192.1) GreenN2, GreenS2",no
+position_snapped,,521035,"2 positions 4 m apart, snapped as the pipeline does: (189377.4, 649585.2) Yelw-S; (189379.3, 649588.6) M1-KS-LOD, M1-LOD-KS",no
+two_positions,,521039,"2 positions 2453 m apart; the first row's position is kept: (190180.4, 676055.7) East-S; (189268.7, 678332.5) M1-RA-RE, M1-RE-RA. Decide: one position, or two stations (node_aliases.csv)",yes
+position_snapped,,525203,"2 positions 9 m apart, snapped as the pipeline does: (190205.1, 672448.5) East-N, East-S, Yelw-S; (190197.0, 672445.8) M1-KS-LOD, M1-LOD-KS",no
+line_without_nodes,LRT_Shoket-BRS_2,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,LRT_BRS-Shoket_2,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,NH_Raanana_Hadera,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,NH_Hadera_Raanana,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,OrAkiva_Hadera,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,Hadera_OrAkiva,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,NH_OP2_2_1,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,NH_OP2_2_2,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,NH_Hadera_Harish_Bakaa,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,NH_Bakka_Harish_Hadera,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m0430a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT101,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT102,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT103,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT104,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT105,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT106,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT107,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BRT108,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m0630a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m0640a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m081#a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m082#a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m1010a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m1020a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m1410a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m1420a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m2010a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,m2020a,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,LRT91,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,LRT92,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,KefarYona-Netanya,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,Netanya-KefarYona,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BlueRT1,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,BlueRT2,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,L2-N,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes
+line_without_nodes,L2-S,,"the line has a mode row and no nodes; kept as retired, left out of the build",yes

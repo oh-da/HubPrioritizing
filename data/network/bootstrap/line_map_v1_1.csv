@@ -1,0 +1,267 @@
+﻿line_id,space,source,system,numbering,area,mode_planned,line_name
+c001,haifa,h5040,haifa,haifa_model,Haifa,Cable Line,רכבלית
+c002,haifa,h5040,haifa,haifa_model,Haifa,Cable Line,רכבלית
+m0110a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1
+m0120a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1
+m0210a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 2
+m0220a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 2
+m0310a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 3
+m0320a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 3
+m0410a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 4
+m0430a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 4
+m0510a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 5
+m0520a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 5
+m0610a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 6
+m0620a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 6
+m0710a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 7
+m0720a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 7
+m0810a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 8
+m0820a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 8
+m0910a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 9
+m0920a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 9
+lrt01,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל נופית"
+lrt02,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל נופית"
+lrt03,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל נופית"
+lrt04,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל נופית"
+lrt05,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל נופית"
+lrt06,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל נופית"
+lrt07,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל"
+lrt08,haifa,h5040,haifa,haifa_model,Haifa,LRT,"רק""ל"
+s0110a,haifa,h5040,haifa,haifa_model,Haifa,Funicular,כרמלית
+s0120a,haifa,h5040,haifa,haifa_model,Haifa,Funicular,כרמלית
+brt011,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 1
+brt012,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 1
+brt021,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 2
+brt022,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 2
+brt031,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 3
+brt032,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 3
+brt041,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 4
+brt042,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 4
+brt051,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 5
+brt052,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 5
+brt061,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 6
+brt062,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT 6
+Yellow_N,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,צהוב
+Yellow_S,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,צהוב
+GreenN2,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,ירוק
+GreenS2,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,ירוק
+BRT_Blue_E,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,BRT,כחול
+BRT_Blue_W,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,BRT,כחול
+Orange_N,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,כתום
+Orange_S,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,כתום
+RedN,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,אדום
+RedS,ashdod_ashkelon,ta5093_ashdod,ashdod_ashkelon,tel_aviv_model,Ashdod-ashkelon,LRT,אדום
+Yelw-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו צהוב
+Yelw-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו צהוב
+BBEld1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,"אלעד-פ""ת"
+BBEld2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,"אלעד-פ""ת"
+RG-RH1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,"כפר קאסם-ר""ג"
+RH-RG1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,"כפר קאסם-ר""ג"
+RG-RH2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,ראש העין-רמת גן
+RH-RG2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,ראש העין-רמת גן
+BRT-1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,"אריאל-כפר קאסם-פ""ת"
+BRT-2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,"אריאל-כפר קאסם-פ""ת"
+Red-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו אדום 1
+Red-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו אדום 1
+Red2-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו אדום 2
+Red2-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו אדום 2
+Shut-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו אדום 3
+Shut-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו אדום 3
+Grn1-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו ירוק 1
+Grn1-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו ירוק 1
+Grn2-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו ירוק 2
+Grn2-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו ירוק 2
+Grn3-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו ירוק 3
+Grn3-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו ירוק 3
+Mgt1-E,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו סגול 1
+Mgt1-W,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו סגול 1
+Mgt2-E,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו סגול 2
+Mgt2-W,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו סגול 2
+Mgt3-E,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו סגול 3
+Mgt3-W,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו סגול 3
+BlueRT1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו כחול
+BlueRT2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו כחול
+East-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,"רק""ל מזרחי"
+East-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,"רק""ל מזרחי"
+ART1-1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו חום מערבי
+ART1-2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו חום מערבי
+ART2-1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו חום מערבי 2
+ART2-2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,קו חום מערבי 2
+BRT1-1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו חום מזרחי
+BRT1-2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו חום מזרחי
+BRT2-1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו חום מזרחי 2
+BRT2-2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו חום מזרחי 2
+Me02-E,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 2
+Me02-W,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 2
+Me03-L,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 3 טבעתי
+Me03-R,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 3 טבעתי
+Hz-KS1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו ורוד
+Hz-KS2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו ורוד
+LRT121,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,LRT,קו כחול 1
+LRT122,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,LRT,קו כחול 1
+LRT131,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,LRT,קו כחול 2
+LRT132,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,LRT,קו כחול 2
+LRT141,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,BRT,"נתניה-כפ""ס"
+LRT142,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,LRT,"נתניה-כפ""ס"
+LRT151,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,LRT,"נתניה-כפ""ס 2"
+LRT152,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,LRT,"נתניה-כפ""ס 2"
+LRT-L1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,"רק""ל כביש 4"
+LRT-L2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,"רק""ל כביש 4"
+L2-N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,אשדוד-יבנה
+L2-S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,אשדוד-יבנה
+RH-GY1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,רחובות-גן יבנה
+RH-GY2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,רחובות-גן יבנה
+4.1_Arad-BS,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,ערד-באר שבע מערב
+4.1_BS-Arad,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,ערד-באר שבע מערב
+4.4_Rahat-Bee'rSheva_Main,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,רהט מערב-באר שבע דרום מערב
+4.4_Bee'rSheva-Rahat_Main,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,רהט מערב-באר שבע דרום מערב
+4.5_Rahat-Bee'rSheva,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,רהט צפון-באר שבע דרום מערב
+4.5_Bee'rSheva-Rahat,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,רהט צפון-באר שבע דרום מערב
+4.3_Ofakim-TelSheva,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,אופקים-תל שבע
+4.3_TelSheva-Ofakim,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,אופקים-תל שבע
+4.2_LRT_BRS-Shoket,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,"רק""ל ליקית"
+4.2_LRT_Shoket-BRS,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,"רק""ל ליקית"
+LRT_Shoket-BRS_2,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,"רק""ל ליקית"
+LRT_BRS-Shoket_2,beer_sheva,beer_sheva,beer_sheva,beer_sheva_model,Beer Sheva,LRT,"רק""ל ליקית"
+LRT11,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,אדום
+LRT12,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,אדום
+LRT21,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,אדום מקווקו
+LRT22,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,אדום מקווקו
+LRT31,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,ורוד
+LRT32,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,ורוד
+LRT41,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,ירוק
+LRT42,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,ירוק
+LRT51,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,ירוק בהיר
+LRT52,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,ירוק בהיר
+LRT61,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,כחול
+LRT62,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,כחול
+LRT71,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,תכלת
+LRT72,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,תכלת
+LRT81,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,סגול
+LRT82,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,סגול
+LRT91,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,צהוב
+LRT92,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,צהוב
+LRT101,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,חום
+LRT102,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,חום
+BRT11,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,BRT,BRT מעלה אדומים
+BRT12,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,BRT,BRT מעלה אדומים
+MTR11,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Metro,מטרו 1-1 (פסגת זאב - הר חומה)
+MTR12,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Metro,מטרו 1-2 (הר חומה - פסגת זאב)
+MTR21,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Metro,מטרו 2-1 (נוף ציון - קרית מנחם)
+MTR22,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Metro,מטרו 2-2 (קרית מנחם - נוף ציון)
+MTR31,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Metro,מטרו 3-1 (גבעת התחמושת - קרית מנחם)
+MTR32,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Metro,מטרו 3-2 (קרית מנחם - גבעת התחמושת)
+CC_1,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Cable Line,רכבל עיר דוד
+CC_2,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,Cable Line,רכבל עיר דוד
+BRT101,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT101
+BRT102,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT101
+BRT103,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT103
+BRT104,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT103
+BRT105,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT105
+BRT106,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT105
+BRT107,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT107
+BRT108,haifa,h5040,haifa,haifa_model,Haifa,BRT,BRT107
+m0630a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 6-2
+m0640a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 6-2
+m081#a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 8
+m082#a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 8
+m1010a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 10
+m1020a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 10
+NH_Raanana_Hadera,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,"מתע""ן 4"
+NH_Hadera_Raanana,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,"מתע""ן 4"
+OrAkiva_Hadera,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,אור עקיבא - חדרה
+Hadera_OrAkiva,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,אור עקיבא - חדרה
+NH_OP2_2_1,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,עפולה - חדרה
+NH_OP2_2_2,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,עפולה - חדרה
+NH_Hadera_Harish_Bakaa,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,חריש - חדרה
+NH_Bakka_Harish_Hadera,hadera,ta_netanya_hadera,hadera,tel_aviv_model,Hadera,BRT,חריש - חדרה
+KefarYona-Netanya,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,BRT,כפר יונה-נתניה
+Netanya-KefarYona,netanya,ta_netanya_hadera,netanya,tel_aviv_model,Netanya,BRT,כפר יונה-נתניה
+m1410a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 14
+m1420a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 14
+m2010a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 20
+m2020a,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 20
+R321-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 301
+R321-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 301
+R322-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 302
+R322-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 302
+R323-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 303
+R323-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 303
+R324-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 304
+R324-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 304
+R325-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 305
+R325-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 305
+R326-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 306
+R326-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 306
+R327-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 307
+R327-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 307
+R328-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 308
+R328-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 308
+R329-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 309
+R329-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 309
+R330-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 310
+R330-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 310
+R331-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 311
+R331-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 311
+R1001-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1001
+R1001-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1001
+R1002-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1002
+R1002-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1002
+R1003-1,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1003
+R1003-2,haifa,h5040,haifa,haifa_model,Haifa,BRT,מטרונית 1003
+rail_6_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Karmiel-Haifa
+rail_7_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Tveria-Atlit
+rail_7_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Atlit-Tveria
+rail_10_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Beit Shean-Herzliya
+rail_10_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Herzliya-Beit Shean
+rail_11_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Zichron-Shoket
+rail_11_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Shoket-Zichron
+rail_12_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Zichron-Ashkelon
+rail_12_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Ashkelon-Zichron
+rail_15_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Hadera-Shoket
+rail_15_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Shoket-Hadera
+rail_16_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Herzliya-Beit Shemesh
+rail_16_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Beit Shemesh-Herzliya
+rail_17_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Rosh Haayin-Beer Sheva
+rail_19_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Modiin-Ashdod
+rail_19_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Ashdod-Modiin
+rail_20_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Modiin-Beer Sheva
+rail_20_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Beer Sheva-Modiin
+rail_22_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Beer Sheva-Arad
+rail_22_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Arad-Beer Sheva
+rail_23_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Beer Sheva-Yeruham
+rail_6_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Haifa-Karmiel
+rail_17_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Beer Sheva-Rosh Haayin
+rail_23_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Yeruham-Beer Sheva
+rail_18_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Modiin-Jerusalem
+rail_18_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Jerusalem-Modiin
+rail_14_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Netanya-Jerusalem
+rail_14_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Jerusalem-Netanya
+rail_13_1,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Harish-Jerusalem
+rail_13_2,national,rail_compiled,israel_rail,rail_compiled,National,Suburban Rail,Jerusalem-Harish
+rail_2_1,national,rail_compiled,israel_rail,rail_compiled,National,HighSpeed Rail,Nahariya-Eilat
+rail_2_2,national,rail_compiled,israel_rail,rail_compiled,National,HighSpeed Rail,Eilat-Nahariya
+rail_9_1,national,rail_compiled,israel_rail,rail_compiled,National,HighSpeed Rail,Haifa-Beer Sheva
+rail_9_2,national,rail_compiled,israel_rail,rail_compiled,National,HighSpeed Rail,Beer Sheva-Haifa
+rail_8_1,national,rail_compiled,israel_rail,rail_compiled,National,HighSpeed Rail,Haifa-Jerusalem
+rail_8_2,national,rail_compiled,israel_rail,rail_compiled,National,HighSpeed Rail,Jerusalem-Haifa
+rail_3_1,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Nahariya-Beer Sheva
+rail_3_2,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Beer Sheva-Nahariya
+rail_4_1,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Akko-Beer Sheva
+rail_4_2,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Beer Sheva-Akko
+rail_5_1,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Karmiel-Ashkelon
+rail_5_2,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Ashkelon-Karmiel
+rail_21_1,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Jerusalem-Beer Sheva
+rail_21_2,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Beer Sheva-Jerusalem
+rail_1_1,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Kiryat Shmona-Modiin
+rail_1_2,national,rail_compiled,israel_rail,rail_compiled,National,Interurban Rail,Modiin-Kiryat Shmona
+M1-KS-LOD,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 1-1 - דרום
+M1-LOD-KS,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 1-1 - צפון
+M1-RA-RE,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 1-2 - דרום
+M1-RE-RA,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,Metro,מטרו 1-2 - צפון
+BluRT1,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו כחול
+BluRT2,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,BRT,קו כחול
+Light-Blue_S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,
+Turquoise_N,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,
+Turquoise_S,tel_aviv,ta5087,tel_aviv,tel_aviv_model,Tel Aviv,LRT,
+LRT10,jerusalem,jerusalem,jerusalem,jerusalem_model,Jerusalem,LRT,

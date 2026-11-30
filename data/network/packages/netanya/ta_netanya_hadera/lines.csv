@@ -1,0 +1,11 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+LRT121,netanya,LRT,קו כחול 1,נתניה מערב-הרצליה,active,bootstrap_v1_1
+LRT151,netanya,LRT,"נתניה-כפ""ס 2","נתניה-כפ""ס דרך קדימה-צורן",active,bootstrap_v1_1
+LRT122,netanya,LRT,קו כחול 1,הרצליה-נתניה מערב,active,bootstrap_v1_1
+LRT152,netanya,LRT,"נתניה-כפ""ס 2","כפ""ס-נתניה דרך קדימה-צורן",active,bootstrap_v1_1
+LRT131,netanya,LRT,קו כחול 2,נתניה מזרח-הרצליה,active,bootstrap_v1_1
+LRT132,netanya,LRT,קו כחול 2,הרצליה-נתניה מזרח,active,bootstrap_v1_1
+LRT141,netanya,BRT,"נתניה-כפ""ס","נתניה-כפ""ס דרך טייבה/קלאנסווה",active,bootstrap_v1_1
+LRT142,netanya,LRT,"נתניה-כפ""ס","כפ""ס-נתניה דרך טייבה/קלאנסווה",active,bootstrap_v1_1
+KefarYona-Netanya,netanya,BRT,כפר יונה-נתניה,כפר יונה-נתניה,retired,bootstrap_v1_1
+Netanya-KefarYona,netanya,BRT,כפר יונה-נתניה,נתניה-כפר יונה,retired,bootstrap_v1_1

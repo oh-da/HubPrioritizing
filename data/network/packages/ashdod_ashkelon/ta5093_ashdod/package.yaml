@@ -1,0 +1,19 @@
+space: ashdod_ashkelon
+source: ta5093_ashdod
+model: ta5093_ashdod
+numbering: tel_aviv_model
+columns: {}
+deliveries:
+- id: bootstrap_v1_1
+  date: '2026-11-30'
+  sender: bootstrap
+  files:
+  - name: All_nodes+lines_V1.1.csv
+    sha256: 1feb2e3674e4c6b27a67b989e299cbb46c26ef6e84b4dbac1f4457dd5e5d3505
+  - name: Lines_and_Planned_Mode_V1.1.csv
+    sha256: dc6560c57df8196cfe908c452eda15eccc9767c496ae0a1b583d0c79af75d6f1
+  - name: Nodes_w_results_V1.1.xlsx
+    sha256: 5427129fd01e9372fae9ada4bcf079021c37e1f305745c6571706018d6a5e627
+  lines: []
+  notes: split from the national flat files; demand = the value the run gave each
+    node

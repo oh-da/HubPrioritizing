@@ -1,0 +1,47 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+rail_10_1,israel_rail,Suburban Rail,Beit Shean-Herzliya,בית שאן-הרצליה,active,bootstrap_v1_1
+rail_10_2,israel_rail,Suburban Rail,Herzliya-Beit Shean,הרצליה-בית שאן,active,bootstrap_v1_1
+rail_11_1,israel_rail,Suburban Rail,Zichron-Shoket,זיכרון יעקב-שוקת,active,bootstrap_v1_1
+rail_11_2,israel_rail,Suburban Rail,Shoket-Zichron,שוקת-זיכרון יעקב,active,bootstrap_v1_1
+rail_12_1,israel_rail,Suburban Rail,Zichron-Ashkelon,זיכרון יעקב-אשקלון,active,bootstrap_v1_1
+rail_12_2,israel_rail,Suburban Rail,Ashkelon-Zichron,אשקלון-זיכרון יעקב,active,bootstrap_v1_1
+rail_16_1,israel_rail,Suburban Rail,Herzliya-Beit Shemesh,הרצליה-בית שמש,active,bootstrap_v1_1
+rail_16_2,israel_rail,Suburban Rail,Beit Shemesh-Herzliya,בית שמש-הרצליה,active,bootstrap_v1_1
+rail_17_1,israel_rail,Suburban Rail,Rosh Haayin-Beer Sheva,ראש העין-באר שבע,active,bootstrap_v1_1
+rail_20_1,israel_rail,Suburban Rail,Modiin-Beer Sheva,מודיעין-באר שבע,active,bootstrap_v1_1
+rail_20_2,israel_rail,Suburban Rail,Beer Sheva-Modiin,באר שבע-מודיעין,active,bootstrap_v1_1
+rail_17_2,israel_rail,Suburban Rail,Beer Sheva-Rosh Haayin,באר שבע-ראש העין,active,bootstrap_v1_1
+rail_14_1,israel_rail,Suburban Rail,Netanya-Jerusalem,נתניה-ירושלים,active,bootstrap_v1_1
+rail_14_2,israel_rail,Suburban Rail,Jerusalem-Netanya,ירושלים-נתניה,active,bootstrap_v1_1
+rail_3_1,israel_rail,Interurban Rail,Nahariya-Beer Sheva,נהריה-באר שבע,active,bootstrap_v1_1
+rail_3_2,israel_rail,Interurban Rail,Beer Sheva-Nahariya,באר שבע-נהריה,active,bootstrap_v1_1
+rail_4_1,israel_rail,Interurban Rail,Akko-Beer Sheva,עכו-באר שבע,active,bootstrap_v1_1
+rail_4_2,israel_rail,Interurban Rail,Beer Sheva-Akko,באר שבע-עכו,active,bootstrap_v1_1
+rail_5_1,israel_rail,Interurban Rail,Karmiel-Ashkelon,כרמיאל-אשקלון,active,bootstrap_v1_1
+rail_5_2,israel_rail,Interurban Rail,Ashkelon-Karmiel,אשקלון-כרמיאל,active,bootstrap_v1_1
+rail_1_1,israel_rail,Interurban Rail,Kiryat Shmona-Modiin,קרית שמונה-מודיעין,active,bootstrap_v1_1
+rail_1_2,israel_rail,Interurban Rail,Modiin-Kiryat Shmona,מודיעין-קרית שמונה,active,bootstrap_v1_1
+rail_15_1,israel_rail,Suburban Rail,Hadera-Shoket,חדרה-שוקת,active,bootstrap_v1_1
+rail_15_2,israel_rail,Suburban Rail,Shoket-Hadera,שוקת-חדרה,active,bootstrap_v1_1
+rail_13_1,israel_rail,Suburban Rail,Harish-Jerusalem,חריש-ירושלים,active,bootstrap_v1_1
+rail_13_2,israel_rail,Suburban Rail,Jerusalem-Harish,ירושלים-חריש,active,bootstrap_v1_1
+rail_23_1,israel_rail,Suburban Rail,Beer Sheva-Yeruham,באר  שבע-ירוחם,active,bootstrap_v1_1
+rail_23_2,israel_rail,Suburban Rail,Yeruham-Beer Sheva,ירוחם-באר שבע,active,bootstrap_v1_1
+rail_22_1,israel_rail,Suburban Rail,Beer Sheva-Arad,באר שבע-ערד,active,bootstrap_v1_1
+rail_22_2,israel_rail,Suburban Rail,Arad-Beer Sheva,ערד-באר שבע,active,bootstrap_v1_1
+rail_21_1,israel_rail,Interurban Rail,Jerusalem-Beer Sheva,ירושלים-באר שבע,active,bootstrap_v1_1
+rail_21_2,israel_rail,Interurban Rail,Beer Sheva-Jerusalem,באר שבע-ירושלים,active,bootstrap_v1_1
+rail_19_1,israel_rail,Suburban Rail,Modiin-Ashdod,מודיעין-אשדוד,active,bootstrap_v1_1
+rail_19_2,israel_rail,Suburban Rail,Ashdod-Modiin,אשדוד-מודיעין,active,bootstrap_v1_1
+rail_2_1,israel_rail,HighSpeed Rail,Nahariya-Eilat,נהריה-אילת,active,bootstrap_v1_1
+rail_2_2,israel_rail,HighSpeed Rail,Eilat-Nahariya,אילת-נהריה,active,bootstrap_v1_1
+rail_9_1,israel_rail,HighSpeed Rail,Haifa-Beer Sheva,חיפה-באר שבע,active,bootstrap_v1_1
+rail_9_2,israel_rail,HighSpeed Rail,Beer Sheva-Haifa,באר שבע-חיפה,active,bootstrap_v1_1
+rail_18_1,israel_rail,Suburban Rail,Modiin-Jerusalem,מודיעין-ירושלים,active,bootstrap_v1_1
+rail_18_2,israel_rail,Suburban Rail,Jerusalem-Modiin,ירושלים-מודיעין,active,bootstrap_v1_1
+rail_8_1,israel_rail,HighSpeed Rail,Haifa-Jerusalem,חיפה-ירושלים,active,bootstrap_v1_1
+rail_8_2,israel_rail,HighSpeed Rail,Jerusalem-Haifa,ירושלים-חיפה,active,bootstrap_v1_1
+rail_7_1,israel_rail,Suburban Rail,Tveria-Atlit,טבריה-עתלית,active,bootstrap_v1_1
+rail_7_2,israel_rail,Suburban Rail,Atlit-Tveria,עתלית-טבריה,active,bootstrap_v1_1
+rail_6_1,israel_rail,Suburban Rail,Karmiel-Haifa,כרמיאל-חיפה,active,bootstrap_v1_1
+rail_6_2,israel_rail,Suburban Rail,Haifa-Karmiel,חיפה-כרמיאל,active,bootstrap_v1_1

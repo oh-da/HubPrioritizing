@@ -1,0 +1,13 @@
+﻿line_id,system,mode_planned,line_name,line_description,status,delivery
+4.1_Arad-BS,beer_sheva,LRT,ערד-באר שבע מערב,ערד-באר שבע מערב,active,bootstrap_v1_1
+4.1_BS-Arad,beer_sheva,LRT,ערד-באר שבע מערב,באר שבע מערב-ערד,active,bootstrap_v1_1
+4.2_LRT_BRS-Shoket,beer_sheva,LRT,"רק""ל ליקית",צומת שוקת-מרכז רפואי באר שבע,active,bootstrap_v1_1
+4.2_LRT_Shoket-BRS,beer_sheva,LRT,"רק""ל ליקית",מרכז רפואי באר שבע-צומת שוקת,active,bootstrap_v1_1
+4.3_Ofakim-TelSheva,beer_sheva,LRT,אופקים-תל שבע,אופקים-תל שבע,active,bootstrap_v1_1
+4.3_TelSheva-Ofakim,beer_sheva,LRT,אופקים-תל שבע,תל שבע-אופקים,active,bootstrap_v1_1
+4.4_Bee'rSheva-Rahat_Main,beer_sheva,LRT,רהט מערב-באר שבע דרום מערב,באר שבע דרום מערב-רהט מערב,active,bootstrap_v1_1
+4.4_Rahat-Bee'rSheva_Main,beer_sheva,LRT,רהט מערב-באר שבע דרום מערב,רהט מערב-באר שבע דרום מערב,active,bootstrap_v1_1
+4.5_Bee'rSheva-Rahat,beer_sheva,LRT,רהט צפון-באר שבע דרום מערב,באר שבע דרום מערב-רהט צפון,active,bootstrap_v1_1
+4.5_Rahat-Bee'rSheva,beer_sheva,LRT,רהט צפון-באר שבע דרום מערב,רהט צפון-באר שבע דרום מערב,active,bootstrap_v1_1
+LRT_Shoket-BRS_2,beer_sheva,LRT,"רק""ל ליקית",צומת שוקת-מרכז רפואי באר שבע,retired,bootstrap_v1_1
+LRT_BRS-Shoket_2,beer_sheva,LRT,"רק""ל ליקית",מרכז רפואי באר שבע-צומת שוקת,retired,bootstrap_v1_1

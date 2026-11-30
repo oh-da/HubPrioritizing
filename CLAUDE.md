@@ -484,7 +484,7 @@ HubPrioritizing/
 ├── requirements.txt             # runtime deps (mirror of pyproject)
 │
 ├── src/
-│   ├── cli.py                   # hubs validate | run | compare | compare-network | runs | serve | show-config | prepare-base | export-h3
+│   ├── cli.py                   # hubs validate | run | compare | compare-network | network | runs | serve | show-config | prepare-base | export-h3
 │   ├── gui/                     # hubs serve: local web page (server.py = JSON API over the pipeline, index.html = the page)
 │   ├── config.py                # thresholds, weights, CRS, column constants, tier labels
 │   ├── pipeline/                # the one-command pipeline (pure DataFrame stages)
@@ -515,11 +515,22 @@ HubPrioritizing/
 │   │   ├── export.py            #   network_comparison.xlsx and .gpkg
 │   │   ├── maps.py              #   the two self-contained Leaflet HTML pages
 │   │   └── run.py               #   orchestrator, compare_network_from_cli
+│   ├── network_registry/        # hubs network: lines, nodes and demand per מרחב and מקור (data/network/)
+│   │   ├── settings.py          #   RegistryConfig (tolerances), YAML / --set overrides
+│   │   ├── package.py           #   Package, Registry, column constants, readers / writers
+│   │   ├── stations.py          #   network nodes, stations from links and shared numbering, station areas
+│   │   ├── resolve.py           #   demand candidates -> one value per station (override, rule)
+│   │   ├── checks.py            #   the checks that stop or annotate a build
+│   │   ├── build.py             #   export numbers / IDs, the pipeline input files, manifest
+│   │   ├── db_export.py         #   15 Parquet tables, schema.sql, databricks_load.sql
+│   │   ├── bootstrap.py         #   the national flat files + workbook -> packages
+│   │   └── run.py               #   orchestrator behind `hubs network ...`
 │   ├── spatial/                 # h3_operations.py, merging.py (UnionFind)
 │   ├── classification/          # hierarchy.py (classify_hub_tier)
 │   └── utils/                   # encoding_fix.py, logging.py
 │
 ├── data/reference/              # stable layers + curated tables shipped with the repo
+├── data/network/                # the network registry: packages per space and source, stations, demand rules (hubs network)
 │
 ├── tests/
 │   ├── unit/                    # synthetic tests per stage
@@ -549,6 +560,11 @@ HubPrioritizing/
 
 #### `src/spatial/`, `src/classification/`
 - H3 helpers and union-find proximity grouping; tier rules
+
+#### `src/network_registry/`
+- `hubs network check | build | draft-line-map | bootstrap`: the registry under `data/network/` (packages per space and source, stations, demand rules) is checked, each station's demand source is decided by `demand_overrides.csv` then `demand_rules.csv` (candidates are never summed; undecided = the build stops), and the build writes `All_nodeslines_<v>.csv`, `Lines_and_Planned_Mode_<v>.csv`, `Demand_resolved_<v>.csv`, the audit tables and `db/` (Parquet + Databricks load script)
+- Pure functions on DataFrames with findings on a `RunReport`, like `src/compare/`; node identity is `(space, source, node)`; exported numbers and IDs stay bare, collisions need a row in `node_aliases.csv` / `line_aliases.csv`
+- The pipeline's only link to it is `demand_source` (`auto` / `workbook` / `resolved`): with a `Demand_resolved*.csv` in the input directory, `demand.assign_resolved_demand` replaces the area-based choice of a model sheet
 
 #### `src/utils/`
 - Hebrew text validation for encoding detection; logger setup (file logging opt-in)
@@ -648,6 +664,7 @@ HubPrioritizing/
 - `run_manifest.json`: the run's version (inputs with hashes, base-layer vintage, configuration, code, summary)
 - `compare_<A>_vs_<B>.md` / `.csv` / `.json` (`hubs compare`): what changed between two versions
 - `network_comparison.xlsx` / `.gpkg` / `_routes.html` / `_hubs.html`, `compare_config.json`, `compare_report.md` / `.json` (`hubs compare-network`): routes and hubs against the network of מנהל התכנון
+- `demand_candidates.csv`, `demand_missing.csv`, `network_check.md`, `network_manifest.json` (`hubs network build`): which source supplied each station's demand, nodes without demand, every warning of the build, and the package and delivery of every line
 
 **Format**: Markdown, CSV, JSON
 
@@ -1090,6 +1107,13 @@ The pipeline is a chain of pure DataFrame stages under `src/pipeline/`, each rec
 ## 19. Document Maintenance
 
 ### Version History
+- **v2.3** (2026-11-30): Network database, part I
+  - New package `src/network_registry/` and registry `data/network/`: the mass-transit lines, nodes and 2050 demand are kept per מרחב (space) and מקור (source); a node is `(space, source, node)`, a station ties nodes of different packages, each system's lines live in one package (`israel_rail` in `national/rail_compiled`)
+  - `hubs network check` / `build`: one demand value per station by `demand_overrides.csv` then `demand_rules.csv` (system + area), never a sum; an undecided station or a colliding number / ID stops the build; the build writes the pipeline inputs, `Demand_resolved_<v>.csv`, audit tables and 15 Parquet tables with `schema.sql` and `databricks_load.sql`
+  - `hubs run` gained `demand_source` (`auto` / `workbook` / `resolved`): with the build's `Demand_resolved*.csv` in the input directory, demand is an exact lookup by node and the workbook is not needed; scoring, tiers and every existing output are unchanged
+  - `hubs network draft-line-map` / `bootstrap` split the V1.1 files into 8 packages (`data/network/`, draft line map); `tests/golden/test_registry_bootstrap.py` proves 163 of the 165 hubs of the V1.1 run identical, the other two both containing node 521039 (one number at two places)
+  - Not built yet (plan part II): `hubs network import` / `apply` for deliveries with a change report, station link proposals, the Ashdod-Ashkelon demand correction, the rail rules
+  - Guide: `docs/NETWORK_DATABASE.md`; design and plan in `docs/superpowers/`
 - **v2.2** (2026-11-04): Network comparison with מנהל התכנון
   - `hubs compare-network --run OUT --agency-gpkg MT_Network.gpkg` compares a finished run with the routes and hubs of מנהל התכנון in two steps (routes by geometry, hubs against all pre-filter groups) and writes `network_comparison.xlsx`, `.gpkg`, two Leaflet pages, `compare_config.json` and `compare_report.md` / `.json`
   - New package `src/compare/` (settings, agency, modes, offset, routes, hubs, export, maps, run) and `data/reference/agency_mode_map.csv`; thresholds are `CompareConfig` keys (`--config` / `--set`)
@@ -1153,6 +1177,8 @@ This document should be updated when:
 - **Spatial source**: `h3_base` (pre-allocated cells, `influence_cell_rule=fraction`); `shapefiles` = legacy overlay. A source shapefile whose hash differs from the layer's manifest stops the run (`on_stale_base_layer=error`): rerun `hubs prepare-base`
 - **Node identity**: node ID + location (the hexagon's area selects the demand model; recorded per node as `demand_models`); one position per node, spreads ≤ `node_position_tolerance_m` (150 m) snapped, larger ones reported and fixed in `node_position_overrides.csv`
 - **Cell layer output**: `h3_layer.gpkg`, hub + catchment cells (`h3_layer_format`, `h3_layer_extent`)
+- **Demand source**: `demand_source=auto`: the `Demand_resolved*.csv` of a `hubs network build` when the input directory holds one (exact lookup by node), else the demand workbook (model chosen by the hexagon's area)
+- **Network registry**: `data/network/`; same number of one `numbering` within 150 m = one node; station links proposed within 300 m; candidates differing by more than 3x are listed (`RegistryConfig`)
 
 ### Key Commands
 ```bash
@@ -1162,6 +1188,9 @@ hubs compare OUT_A OUT_B                 # inputs, settings, hubs, scores and ra
 hubs compare-network --run OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE] [--tod-gpkg FILE] [--out DIR] [--config compare.yaml] [--set key=value]   # run vs the network of מנהל התכנון; see docs/NETWORK_COMPARISON.md
 python scripts/build_missing_map.py --compare-dir CMP --run-dir OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE] [--leaflet-dir DIR] [--out-dir DIR] [--run-note TEXT]   # one-page map of the lines and hubs missing on either side, with verdicts; see docs/NETWORK_COMPARISON.md
 python scripts/export_shapefiles.py --run-dir OUT [--lines-file FILE] [--out-dir DIR] [--version NAME] [--no-zip]   # the run's hubs (with type) and lines as shapefiles + zips; see docs/EXPORT_SHAPEFILES.md
+hubs network check [--registry DIR]      # the registry's checks and every station's demand source; writes nothing
+hubs network build --out DIR --version NAME [--overwrite] [--db-catalog C --db-schema S --db-volume V] [--config registry.yaml] [--set key=value]   # the inputs hubs run reads + db/ tables; see docs/NETWORK_DATABASE.md
+hubs network draft-line-map --input-dir DIR --out FILE ; hubs network bootstrap --input-dir DIR --line-map FILE [--registry DIR]   # a new registry from the national flat files
 hubs runs DIR                            # list the run versions under a directory
 hubs serve [--root DIR]                  # local web page: choose folders, validate, run, compare versions (docs/GUI.md)
 hubs show-config --defaults              # every parameter as YAML
@@ -1179,11 +1208,14 @@ pytest                                    # unit + smoke tests
 - `src/pipeline/h3_export.py`: the shareable cell layer
 - `src/pipeline/versioning.py`: run manifest and run-to-run comparison (`docs/VERSIONS.md`)
 - `src/compare/run.py`: `hubs compare-network` orchestrator (`docs/NETWORK_COMPARISON.md`)
+- `src/network_registry/run.py`: `hubs network` orchestrator; `resolve.py` decides each station's demand (`docs/NETWORK_DATABASE.md`)
+- `data/network/README.md`: the registry's layout, vocabulary and open decisions
 - `src/gui/server.py`: the local web page's API (`docs/GUI.md`)
 - `src/config.py`: thresholds and weights
 - `data/reference/README.md`: reference layers and curated tables
 - `docs/H3_BASE_LAYER.md`: how the base layer is built, validated against the overlay, and shared
 - `docs/NETWORK_COMPARISON.md`: how to run and read the comparison with the network of מנהל התכנון
+- `docs/NETWORK_DATABASE.md`: the network registry, how a station's demand source is decided, the build and its SQL / Databricks tables
 - `docs/DEVIATIONS.md`: flags and fixes
 
 ---
@@ -1198,6 +1230,6 @@ For questions about:
 
 ---
 
-**Last Updated**: 2026-11-04
-**Document Version**: 2.2
-**Status**: One-command pipeline on the H3 base layer, with network comparison against מנהל התכנון
+**Last Updated**: 2026-11-30
+**Document Version**: 2.3
+**Status**: One-command pipeline on the H3 base layer, with network comparison against מנהל התכנון and the network registry (part I)

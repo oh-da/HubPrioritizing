@@ -59,6 +59,16 @@ hubs compare old_run/out my_run/out                                    # what ch
 hubs runs runs/                                                        # list every version under a directory
 ```
 
+The mass-transit network itself (lines, nodes, 2050 demand) is kept per planning area and source
+in `data/network/`. `hubs network build` checks it, decides which source supplies each station's
+demand by written rules, and writes the input files for `hubs run` together with Parquet tables
+for SQL and Databricks ([docs/NETWORK_DATABASE.md](docs/NETWORK_DATABASE.md)):
+
+```bash
+hubs network check                                         # every check and decision; writes nothing
+hubs network build --out runs/V1.2/in --version V1.2       # then: hubs run --input-dir runs/V1.2/in ...
+```
+
 Stable layers (metropolitan rings, districts, bus terminals, TAZ 2050, hub names, manual merges,
 demand overrides) live in [`data/reference/`](data/reference/README.md) and do not need to be
 copied per run. A same-named file in the input directory overrides the reference copy.
@@ -126,6 +136,7 @@ HubPrioritizing/
 │   ├── classification/           # tier rules (classify_hub_tier)
 │   └── utils/                    # encoding detection, logging
 ├── data/reference/               # stable inputs shipped with the repo (see its README)
+├── data/network/                 # the network registry: lines, nodes and demand per space and source
 ├── tests/                        # unit (synthetic), golden (real exports, gitignored), smoke
 ├── colab/hubs_run.ipynb          # run the pipeline on Google Colab (docs/RUN_ON_COLAB.md)
 ├── colab/hubs_missing_map.ipynb  # map of the lines and hubs missing from either network (Colab)

@@ -11,6 +11,12 @@ and every parameter is a configuration value.
 | Stable layers and curated tables | `data/reference/` (committed) or `--reference-dir` | `h3_base.parquet` (+ manifest), `hub_names.csv`, `is_same_group.csv`, `manual_demand_updates.csv`, `node_position_overrides.csv`, `line_names_extra.csv` |
 | Sources of the base layer | `data/reference/`; read only by `hubs prepare-base` (or with `spatial_source=shapefiles`) | `metro_2008.shp`, `Districts.shp`, `BUS_TERMINAL_STRAT.shp`, `TAZ_1270.shp` |
 
+The input directory can also be the output of `hubs network build` (`NETWORK_DATABASE.md`): it
+then holds `All_nodeslines_<version>.csv`, `Lines_and_Planned_Mode_<version>.csv` and
+`Demand_resolved_<version>.csv`, and no demand workbook is needed (`demand_source=auto`). Those
+three files are build outputs: change the registry in `data/network/` and build again, never edit
+them.
+
 A file placed in the input directory with a reference file's name overrides the reference copy
 for that run. The newest file per input (by the date in its name) is used when several match.
 When one of the four shapefiles changes, run `hubs prepare-base` to rebuild `h3_base.parquet`

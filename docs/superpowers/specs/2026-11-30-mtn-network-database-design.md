@@ -433,7 +433,8 @@ two reasons given in Q6.
 | Same export number for two stations, or same export ID for two lines, with no alias | error |
 | Duplicate `line_id` or `node` inside a package; line without nodes; `line_nodes` node missing from `nodes.csv` | error |
 | Unknown `mode_planned`, `system` or package name in any curated table | error |
-| Line with fewer than 2 nodes; duplicated `seq` | error |
+| Duplicated `seq` in a line | error |
+| Line with fewer than 2 nodes (V1.1 has two, `R326-1` and `R326-2`, and the bootstrap must reproduce today's results) | warning |
 | Hebrew text garbled | error |
 | Same `numbering` and node number in two packages, more than 150 m apart, at most one of them on an exported line | warning |
 | Lookalike IDs (equal after lowercasing and removing `-`, `_`, spaces, leading zeros) | warning |

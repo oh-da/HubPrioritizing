@@ -45,6 +45,11 @@ or delivery the node belongs to:
 - For `400020` the run therefore took 19,127 from the Tel Aviv sheet and then replaced it with
   108,409. Nothing records that a choice between sources was made, or why.
 
+Choosing by location also loses demand. **75 nodes on lines of מרחב Ashdod-Ashkelon lie inside
+area `תל אביב`.** The run looks for them only in the Tel Aviv sheet, where they do not exist, so
+they receive no demand (the V1.1 run reports 78 unmatched nodes in that area), while the
+Ashdod-Ashkelon sheet holds 1.72 million passengers/day for them.
+
 The rule the planner actually applies was stated in conversation: *it depends on the מרחב, but
 mostly: when a metropolitan model exists and the station is inside that metropolitan area, take
 the metropolitan value; otherwise take the national one.* Of the 92 rail stations, 75 are inside
@@ -145,6 +150,9 @@ data/network/
     └── node_demand.csv     # node, total_demand, total_transfers, boardings, alightings, delivery
 ```
 
+- `package.yaml` carries `model` (free text) and `numbering`: the name of the node-numbering
+  family the package uses. Two packages with the same `numbering` use the same number for the
+  same node (Netanya and Tel Aviv plans on the Tel Aviv model).
 - `nodes.csv` holds one row, and so **one position, per node**: the "one number, two places"
   fault cannot be written inside a package. `X`, `Y` are EPSG:2039.
 - `nodes.csv.system` will be blank for a node on one of the package's lines (the system comes
@@ -160,8 +168,10 @@ data/network/
 - All files UTF-8 with BOM (Hebrew opens correctly in Excel).
 
 **A delivery replaces only what it contains, inside its own package:** the rows of the lines it
-names, the nodes those lines use, and the demand rows of the nodes listed in its CSV. A node or
-value of another package is never touched, whatever its number.
+names, the nodes those lines use, and the demand rows of those nodes. When the import is limited
+to named lines (`--only`), demand rows of the CSV for nodes that are not on those lines are not
+applied and are listed. A node or value of another package is never touched, whatever its
+number.
 
 ## Q6 (A). Who will define a system's lines, and who will supply a station's demand?
 
@@ -175,13 +185,18 @@ active line of a system sits in another package.
 row of a node that belongs to the station. Then, in this order:
 
 1. one candidate, or several with the same value → it is used;
-2. a row for the station in `demand_overrides.csv` → the package it names;
+2. a row in `demand_overrides.csv` (`space, source, node, use_package, notes`, keyed by one of
+   the station's network nodes) → the package it names;
 3. `demand_rules.csv`: the row for the station's system and area (`area` of the station's cell
    in the H3 base layer; an exact area wins over `*`) → the first package in `prefer` that is a
    candidate;
 4. nothing decided → **the build stops** and lists the station with its candidates;
 5. no candidate at all → demand 0, listed in `demand_missing.csv` as work for the next model
    run.
+
+A station whose lines belong to two systems (in V1.1, 8 nodes shared by Netanya and Tel Aviv
+lines and 29 by Ashdod-Ashkelon and Tel Aviv lines) is looked up once per system; when the
+systems name different packages the build stops and asks for an override row.
 
 Candidates are never added together. The planner's rule becomes rows:
 
@@ -253,13 +268,21 @@ Build outputs in `DIR` (used as the run's `--input-dir`):
 - `db/`: the relational tables (Q10).
 
 **Exported IDs.** Hub IDs are a hash of the hub's node numbers, and the curated tables
-(`is_same_group.csv`, `manual_demand_updates.csv`, `hub_names.csv`) use bare numbers and bare
-line IDs. The build will therefore keep the bare number / ID wherever it is unique in the
+(`is_same_group.csv`, `manual_demand_updates.csv`, `node_position_overrides.csv`, the line name
+and status tables) use bare numbers and bare line IDs. The build will therefore keep the bare number / ID wherever it is unique in the
 export. Two different stations with one number (or two lines with one ID) stop the build until
 `node_aliases.csv` / `line_aliases.csv` gives one of them an export number. No automatic
 prefixing: a rename is a decision someone wrote down.
 
-**The pipeline** changes in one place. A new key `demand_source` (`auto` | `workbook` |
+The alias table also keeps numbers stable through a renumbering. When a delivery replaces a
+line's nodes with new numbers at the same positions (rail arriving with national-model numbers
+where V1.1 used others), the change report will propose alias rows that keep the old export
+number, so `is_same_group.csv`, the manual rows and the hub IDs keep working. Dropping an alias
+is then a separate, visible decision.
+
+**The pipeline** changes in three small places: the settings key, input validation (the demand
+workbook is required today; it will be required only when the workbook path is used), and the
+demand stage. A new key `demand_source` (`auto` | `workbook` |
 `resolved`; `auto` uses the resolved table when the input directory holds one) selects a new
 stage `assign_resolved_demand`: an exact lookup of the node number in `Demand_resolved`, summed
 per hexagon, writing the same columns `assign_demand` writes (`TotalDemand`, `TotalTransfers`,
@@ -279,9 +302,13 @@ hubs network link-stations [--system israel_rail]    # writes proposals; changes
   distance and both names.
 - The planner sets `confirmed` or `rejected`. Only confirmed links form stations. A demand-only
   node with no confirmed link is listed by `check` as unused.
-- One link is implicit and listed in the build report: two packages with the same `model`, the
-  same node number and positions within `node_position_tolerance_m` (150 m) are the same node
-  (thread B: `511163` on Netanya and Tel Aviv lines).
+- One link is implicit and listed in the build report: two packages with the same `numbering`,
+  the same node number and positions within `node_position_tolerance_m` (150 m) are the same
+  node (thread B: `511163` on Netanya and Tel Aviv lines).
+- `station_id`: a linked station takes the `station_id` column of its rows in
+  `station_links.csv` (`S` + a running number written by `link-stations`, never reused). A
+  station with no link needs no row anywhere; its id in the outputs is its network node,
+  `<space>/<source>:<node>`. No file edited by hand is keyed by `station_id`.
 - A station with network nodes from two packages gets its demand once: on the node of the
   winning package when that node is on a line, otherwise on the station's first network node;
   the other nodes get 0 with a note. (Author's call; it prevents the double count the anti-goal
@@ -350,15 +377,31 @@ two reasons given in Q6.
 1. A mapping `line -> space, source, system` for the 229 lines will be drafted from the `Area`
    column and the ID patterns, and corrected by the planner. It cannot be guessed (node `521039`
    shows that lines of one area already come from different sources).
-2. The two V1.1 files will be split into packages by that mapping. The demand each node
-   received in the V1.1 run (the pipeline records the model per node) will be written to
-   `node_demand.csv` of the package of that model; `demand_rules.csv` will be written so that
-   the build chooses what the V1.1 run chose.
-3. The known faults (duplicated Metronit IDs, the four nodes with two positions, orphan lines,
-   the `BluRT` spelling) will each be decided once and recorded.
-4. **Acceptance**: `hubs network build` reproduces the V1.1 node x line rows and line rows
-   exactly, and `hubs run` on the build gives the V1.1 results unchanged (a golden test asserts
-   both). Only then do the national files stop being hand-edited.
+2. The two V1.1 files will be split into packages by that mapping. The one value each node
+   received in the V1.1 run will be written to `node_demand.csv` of **the node's own package**,
+   with the sheet it came from recorded in the delivery id (`bootstrap_v1_1_<sheet>`). Every
+   station then has a single candidate, so phase 1 needs no station links and no rules. Values
+   of other sheets (the "three values" of Netanya) are not loaded at bootstrap; they enter
+   later as demand-only deliveries (phase 3).
+3. Every V1.1 row that the registry cannot hold as it is will be written to
+   `bootstrap_decisions.csv` with what was done and why: the 37 lines without nodes (`retired`),
+   the duplicated Metronit rows (first kept, as the pipeline does today), nodes whose rows
+   disagree by up to 150 m (the position the pipeline snaps to today), and the four nodes with
+   positions more than 150 m apart (a planner decision each: which position, or two stations
+   with an alias).
+4. **Acceptance.** The baseline is today's `hubs run` on the V1.1 fixture files (there is no
+   V1.1 golden workbook, and the existing golden tests do not pick these file names up).
+   - Every V1.1 node x line row and line row is either in the build or in
+     `bootstrap_decisions.csv`.
+   - `hubs compare` between the baseline run and `hubs run` on the build shows no change in
+     hubs, scores or ranks, except in hubs that contain one of the four two-position nodes,
+     which are listed.
+   - The bootstrap reproduces today's results **including their faults**: the 75
+     Ashdod-Ashkelon nodes of Q1 stay without demand. Giving them their own model's values is
+     the first recorded correction after the bootstrap, so its effect on the ranking is seen
+     in a `hubs compare` of its own and is not mixed into the migration.
+
+   Only then do the national files stop being hand-edited.
 
 ## Q13. Which checks will stop a build?
 
@@ -371,7 +414,7 @@ two reasons given in Q6.
 | Unknown `mode_planned`, `system` or package name in any curated table | error |
 | Line with fewer than 2 nodes; duplicated `seq` | error |
 | Hebrew text garbled | error |
-| Same `model` and node number in two packages, more than 150 m apart | warning |
+| Same `numbering` and node number in two packages, more than 150 m apart, at most one of them on an exported line | warning |
 | Lookalike IDs (equal after lowercasing and removing `-`, `_`, spaces, leading zeros) | warning |
 | Direction pair incomplete (`-1` without `-2`, `_N` without `_S`) | warning |
 | Network node with no demand candidate; demand-only node in no confirmed station | warning, listed |
@@ -401,13 +444,15 @@ in `settings.py`, one new optional input in `inputs.py`.
 
 | Phase | Content | Proves |
 |---|---|---|
-| 1 | Package format, curated tables, bootstrap of V1.1, `check`, `build`, `db/`, `demand_source`, golden acceptance test | the registry reproduces today's results |
+| 1 | Package format, curated tables, bootstrap of V1.1 (single candidate per node), `check`, `build`, `db/`, `demand_source`, acceptance test of Q12 | the registry reproduces today's results |
+| 1b | The Ashdod-Ashkelon correction as the first recorded change, with its `hubs compare` | a correction is visible on its own |
 | 2 | `import` with `--only`, demand CSV, change report, `apply` | thread B: one line with its demand |
 | 3 | Demand-only deliveries, `link-stations`, rail rules | thread A: one station, two sources |
 | 4 | `diff` of two builds; Emme-export door; registry page in `hubs serve` | convenience |
 
-Unit tests on synthetic packages per module; the golden test of Q12; a test that two candidates
-of one station are never summed.
+Unit tests on synthetic packages per module; the acceptance test of Q12 (skipped when the V1.1
+fixture files are absent, like the golden tests); a test that two candidates of one station are
+never summed.
 
 ## Q15. What is left to the builder, and what is still open?
 
@@ -429,3 +474,17 @@ Open, for the planner:
 6. **A delivery and the lines it does not mention**: left untouched here. Is a full delivery
    sometimes meant as "these are now all the lines of the package"?
 7. **The orphan lines** (mode row, no nodes): waiting for nodes, or to retire?
+8. **Node numbering families.** Which models share node numbers? The data suggests the Tel Aviv
+   (5087) and Ashdod-Ashkelon (5093) models do (29 nodes on lines of both, one number each), and
+   rail numbers such as `400020` appear in the 5040, 5087 and 5093 sheets. This sets the
+   `numbering` field of every package, and with it which equal numbers are one node.
+9. **The 75 Ashdod-Ashkelon nodes without demand** (Q1): is taking their values from the
+   Ashdod-Ashkelon model the right correction, and are values such as 385,636 passengers/day at
+   node `512105` plausible?
+
+Calls made by the author, to confirm while reading: one system per מרחב plus `israel_rail`;
+bootstrap with a single candidate per node; acceptance = reproduce today's results including
+faults, corrections afterwards; aliases keep old export numbers through a renumbering; a
+station on two systems needs an override when the systems disagree; `demand_source = auto`;
+station demand written once when a station has two network nodes; Parquet files with
+`schema.sql` and no database engine as a dependency.

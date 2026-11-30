@@ -1,7 +1,8 @@
 # Network registry: managing lines and nodes per source project
 
-Status: **draft plan**, written 2026-11-13 after a first conversation. Nothing is implemented.
-Section 12 lists what is still open; we continue from there.
+Status: **superseded** by `2026-11-30-mtn-network-database-design.md`, which keeps this plan's
+packages, import doors and build step and adds demand, stations and source rules. Kept for its
+findings about the V1.1 files (section 2). Nothing is implemented.
 
 ## 1. Purpose
 

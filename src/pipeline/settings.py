@@ -65,6 +65,10 @@ class PipelineConfig:
 
     # --- Part 2: demand -------------------------------------------------------------------
     overlay_regions: tuple[str, ...] = ("Hadera", "Haifa Metronit")
+    # 'workbook' = the demand workbook, model chosen by the hexagon's area (the notebook's
+    # way); 'resolved' = exact lookup by node in Demand_resolved*.csv, written by
+    # `hubs network build`; 'auto' = resolved when the input directory holds that table.
+    demand_source: str = "auto"
 
     # --- Part 3: terminals and influence area -------------------------------------------
     # 'h3_base' = look area/ring, terminals and pop/jobs up in the pre-allocated H3 table
@@ -128,6 +132,8 @@ class PipelineConfig:
             raise ConfigError("per_mode_lines_method must be 'even' or 'exact'")
         if self.mc_scope not in ("per_hubtype", "all_hubs"):
             raise ConfigError("mc_scope must be 'per_hubtype' or 'all_hubs'")
+        if self.demand_source not in ("auto", "workbook", "resolved"):
+            raise ConfigError("demand_source must be 'auto', 'workbook' or 'resolved'")
         if self.spatial_source not in ("shapefiles", "h3_base"):
             raise ConfigError("spatial_source must be 'shapefiles' or 'h3_base'")
         if self.influence_cell_rule not in ("center", "fraction"):

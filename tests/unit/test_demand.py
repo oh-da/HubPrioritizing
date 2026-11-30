@@ -69,3 +69,44 @@ def test_apply_manual_demand_overrides_and_keeps_transfers_when_blank():
     assert out.loc[2, "TotalDemand"] == 3.0
     assert report.metrics["manual_demand_rows_applied"] == 2
     assert any("12345" in w.message for w in report.warnings)
+
+
+# ---------------------------------------------------------------------------- resolved demand
+def test_resolved_demand_is_summed_per_hexagon():
+    from src.pipeline.demand import assign_resolved_demand
+
+    hexes = pd.DataFrame({"h3_index": ["a", "b"], "node": [[1, 2], [3]], "area": ["x", "x"]})
+    table = pd.DataFrame({"node": [1, 2, 3], "total_demand": [100.0, 50.0, 7.0], "total_transfers": [10.0, 0.0, 1.0], "package": ["p/a", "p/b", ""]})
+    report = RunReport()
+    out = assign_resolved_demand(hexes, table, report)
+    assert out.TotalDemand.tolist() == [150.0, 0.0] and out.TotalTransfers.tolist() == [10.0, 0.0]
+    assert out.node_models.tolist() == [{1: "p/a", 2: "p/b"}, {}]
+    assert out.DemandModels.tolist() == [["p/a", "p/b"], []]
+    assert report.metrics["demand_nodes_checked"] == 3 and report.metrics["demand_nodes_matched"] == 2
+    assert report.metrics["demand_nodes_by_model"] == {"p/a": 1, "p/b": 1} and report.metrics["hexes_with_demand"] == 1
+    assert any("1 nodes in area 'x' have no demand" in w.message for w in report.warnings)
+
+
+def test_resolved_demand_node_absent_from_table_is_unmatched():
+    from src.pipeline.demand import assign_resolved_demand
+
+    hexes = pd.DataFrame({"h3_index": ["a"], "node": [[1, 99]], "area": ["x"]})
+    table = pd.DataFrame({"node": ["1"], "total_demand": [100], "total_transfers": [None], "package": ["p/a"]})
+    out = assign_resolved_demand(hexes, table, RunReport())
+    assert out.TotalDemand.tolist() == [100.0] and out.TotalTransfers.tolist() == [0.0]
+    assert out.node_models.tolist() == [{1: "p/a"}]
+
+
+def test_resolved_demand_nothing_matched_is_an_error():
+    from src.pipeline.demand import assign_resolved_demand
+
+    report = RunReport()
+    assign_resolved_demand(pd.DataFrame({"h3_index": ["a"], "node": [[5]], "area": ["x"]}), pd.DataFrame({"node": [1], "total_demand": [1.0], "total_transfers": [0.0], "package": ["p"]}), report)
+    assert len(report.errors) == 1
+
+
+def test_resolved_demand_needs_its_columns():
+    from src.pipeline.demand import assign_resolved_demand
+
+    with pytest.raises(ValueError, match="total_demand"):
+        assign_resolved_demand(pd.DataFrame({"h3_index": ["a"], "node": [[5]], "area": ["x"]}), pd.DataFrame({"node": [1]}), RunReport())

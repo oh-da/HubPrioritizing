@@ -284,6 +284,88 @@ def assign_demand(
     return out
 
 
+RESOLVED_REQUIRED_COLUMNS = ("node", "total_demand")
+
+
+def assign_resolved_demand(hexes: pd.DataFrame, table: pd.DataFrame, report: RunReport | None = None) -> pd.DataFrame:
+    """Sum resolved node demand into ``TotalDemand`` / ``TotalTransfers`` per hexagon.
+
+    The table comes from ``hubs network build``: one row per node with the value its
+    station was given. The lookup is exact, by node number; the hexagon's area plays no
+    part and overlay models are not used.
+
+    Args:
+        hexes: Hexagons with a ``node`` list column (and ``area`` for the report).
+        table: ``node, total_demand`` and optionally ``total_transfers`` (blank = 0) and
+            ``package`` (the source that supplied the value). A row with an empty
+            ``package`` is a node without demand.
+        report: Receives the same metrics and messages as :func:`assign_demand`.
+
+    Returns:
+        ``hexes`` with ``TotalDemand``, ``TotalTransfers``, ``node_models`` (``{node:
+        package}``) and ``DemandModels``. A node absent from the table, or without a
+        package, contributes 0, is left out of ``node_models`` and is reported per area.
+
+    Raises:
+        ValueError: If the table lacks ``node`` or ``total_demand``.
+    """
+    missing = [c for c in RESOLVED_REQUIRED_COLUMNS if c not in table.columns]
+    if missing:
+        raise ValueError(f"resolved demand table is missing columns {missing}; has {list(table.columns)}")
+    nodes = pd.to_numeric(table["node"], errors="coerce")
+    keep = nodes.notna()
+    demand = pd.to_numeric(table.loc[keep, "total_demand"], errors="coerce").fillna(0.0)
+    transfers = pd.to_numeric(table.loc[keep, "total_transfers"], errors="coerce").fillna(0.0) if "total_transfers" in table.columns else pd.Series(0.0, index=demand.index)
+    if "package" in table.columns:
+        packages = table.loc[keep, "package"].map(lambda v: "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip())
+    else:
+        packages = pd.Series("resolved", index=demand.index)
+    lookup = {int(n): (float(d), float(t), p) for n, d, t, p in zip(nodes[keep], demand, transfers, packages) if p}
+
+    out = hexes.copy()
+    demand_vals, transfer_vals, node_models_col, models_col = [], [], [], []
+    unmatched: dict[str, set[int]] = {}
+    n_nodes = n_matched = 0
+    by_model: dict[str, int] = {}
+    for node_list, area in zip(out["node"], out[AREA_COL] if AREA_COL in out.columns else [None] * len(out)):
+        total_d = total_t = 0.0
+        node_models: dict[int, str] = {}
+        for node in node_list if isinstance(node_list, list) else [node_list]:
+            n_nodes += 1
+            try:
+                node = int(node)
+            except (TypeError, ValueError):
+                continue
+            hit = lookup.get(node)
+            if hit is None:
+                unmatched.setdefault(str(area), set()).add(node)
+                continue
+            total_d += hit[0]
+            total_t += hit[1]
+            n_matched += 1
+            node_models[node] = hit[2]
+            by_model[hit[2]] = by_model.get(hit[2], 0) + 1
+        demand_vals.append(total_d)
+        transfer_vals.append(total_t)
+        node_models_col.append(node_models)
+        models_col.append(list(dict.fromkeys(node_models.values())))
+
+    out[DEMAND_COL] = demand_vals
+    out[TRANSFERS_COL] = transfer_vals
+    out[NODE_MODELS_COL] = node_models_col
+    out[MODELS_COL] = models_col
+    if report is not None:
+        report.set_metric("demand_nodes_checked", n_nodes)
+        report.set_metric("demand_nodes_matched", n_matched)
+        report.set_metric("demand_nodes_by_model", dict(sorted(by_model.items())))
+        report.set_metric("hexes_with_demand", int((out[DEMAND_COL] > 0).sum()))
+        for area, missing_nodes in sorted(unmatched.items()):
+            report.warn("demand", f"{len(missing_nodes)} nodes in area '{area}' have no demand in the resolved demand table", nodes=sorted(missing_nodes)[:50])
+        if n_matched == 0:
+            report.error("demand", "no node matched the resolved demand table; check that it belongs to this network build")
+    return out
+
+
 def _row_model(row) -> str | None:
     model = row.get("model") if hasattr(row, "get") else None
     if model is None or (isinstance(model, float) and pd.isna(model)):

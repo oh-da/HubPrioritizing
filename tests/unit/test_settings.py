@@ -86,3 +86,10 @@ def test_comparison_output_names():
     cfg = load_config(None, parse_set_overrides(["all_groups_basename=", "network_nodes_basename=nn"]))
     assert cfg.all_groups_basename == "" and cfg.network_nodes_basename == "nn"
     assert PipelineConfig().all_groups_basename == "hub_groups_all"
+
+
+def test_demand_source_values():
+    assert PipelineConfig().demand_source == "auto"
+    assert load_config(None, {"demand_source": "resolved"}).demand_source == "resolved"
+    with pytest.raises(ConfigError):
+        load_config(None, {"demand_source": "database"})

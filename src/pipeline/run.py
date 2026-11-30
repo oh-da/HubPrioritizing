@@ -22,10 +22,10 @@ from ..config import CRS_WGS84
 from ..utils.logging import setup_logger
 from .aggregate import add_influence_area, aggregate_to_groups, tag_bus_terminals
 from .base_layer import add_influence_area_from_base, read_base_layer, tag_area_and_location_from_base, tag_bus_terminals_from_base
-from .demand import apply_manual_demand, assign_demand, load_demand_workbook
+from .demand import apply_manual_demand, assign_demand, assign_resolved_demand, load_demand_workbook
 from .export import write_results_csv, write_results_xlsx
 from .grouping import apply_manual_groups, assign_hub_ids, group_hexes, hub_identity_table
-from .inputs import InputError, InputSet, read_csv_auto, read_excel_sheets, read_manual_groups, read_shapefile, validate_inputs
+from .inputs import InputError, InputSet, effective_demand_source, read_csv_auto, read_excel_sheets, read_manual_groups, read_shapefile, validate_inputs
 from .network import (
     add_mode_line_columns,
     aggregate_to_hexes,
@@ -94,7 +94,7 @@ def run_pipeline(
     report = report or RunReport()
     log = logging.getLogger("hubs.run")
 
-    problems = validate_inputs(inputs, report, cfg.spatial_source, cfg.on_stale_base_layer)
+    problems = validate_inputs(inputs, report, cfg.spatial_source, cfg.on_stale_base_layer, cfg.demand_source)
     if allow_missing_layers and cfg.spatial_source == "shapefiles":
         problems = [p for p in problems if not any(f"'{k}'" in p for k in OPTIONAL_LAYER_KEYS)]
         for k in OPTIONAL_LAYER_KEYS:
@@ -158,10 +158,17 @@ def run_pipeline(
 
     # --- Part 2: demand ------------------------------------------------------------------
     log.info("Part 2: demand")
-    sheets = read_excel_sheets(inputs.path("demand"))
-    report.record_input("demand", inputs.path("demand"), sheets=list(sheets))
-    by_region = load_demand_workbook(sheets, report)
-    hexes = assign_demand(hexes, by_region, cfg.overlay_regions, report)
+    demand_source = effective_demand_source(inputs, cfg.demand_source)
+    report.info("demand", f"demand source: {demand_source}", configured=cfg.demand_source)
+    if demand_source == "resolved":
+        resolved, enc = read_csv_auto(inputs.path("demand_resolved"))
+        report.record_input("demand_resolved", inputs.path("demand_resolved"), encoding=enc, rows=len(resolved))
+        hexes = assign_resolved_demand(hexes, resolved, report)
+    else:
+        sheets = read_excel_sheets(inputs.path("demand"))
+        report.record_input("demand", inputs.path("demand"), sheets=list(sheets))
+        by_region = load_demand_workbook(sheets, report)
+        hexes = assign_demand(hexes, by_region, cfg.overlay_regions, report)
     hexes = apply_manual_demand(hexes, _read_optional_csv(inputs, "manual_demand", report), report)
 
     # --- Part 3: groups, terminals, influence area ---------------------------------------

@@ -155,3 +155,40 @@ def test_cli_run(dirs, tmp_path, capsys, monkeypatch):
     # ... unless the escape hatch is set
     monkeypatch.setenv("HUBS_ALLOW_MISSING_LAYERS", "1")
     assert main(["run", "--input-dir", str(input_dir), "--reference-dir", str(ref_dir), "--output-dir", str(out), *shp]) == 0
+
+
+def _write_resolved_table(input_dir, version="S"):
+    """The per-node demand of the synthetic workbook, as `hubs network build` would write it."""
+    rows = [(1, 60000, 6000, "tel_aviv/x"), (2, 40000, 4000, "tel_aviv/x"), (3, 20000, 0, "national/rail"),
+            (4, 1600, 0, "tel_aviv/x"), (5, 1400, 0, "tel_aviv/x"), (9, 200, 0, "haifa/x")]
+    table = pd.DataFrame(rows, columns=["node", "total_demand", "total_transfers", "package"])
+    table.to_csv(input_dir / f"Demand_resolved_{version}.csv", index=False, encoding="utf-8-sig")
+
+
+def test_smoke_resolved_matches_workbook(dirs):
+    input_dir, ref_dir = dirs
+    overrides = {"mc_iterations": 300, "apply_eligibility_filter": False, "extra_columns": "hub_id"}
+    base_cfg = load_config(None, {**overrides, "demand_source": "workbook"})
+    workbook = run_pipeline(base_cfg, discover_inputs(input_dir, ref_dir), RunReport()).results
+
+    _write_resolved_table(input_dir)
+    report = RunReport()
+    resolved = run_pipeline(load_config(None, {**overrides, "demand_source": "resolved"}), discover_inputs(input_dir, ref_dir), report).results
+    for col in ("hub_id", "TotalDemand", "TotalTransfers", "TotalScore_MC", "HubType"):
+        assert resolved[col].tolist() == workbook[col].tolist(), col
+    assert any("demand source: resolved" in e.message for e in report.entries)
+
+    # 'auto' picks the resolved table up, and the workbook is then not needed at all
+    (input_dir / "Nodes_w_results_01012030.xlsx").unlink()
+    auto = run_pipeline(load_config(None, overrides), discover_inputs(input_dir, ref_dir), RunReport()).results
+    assert auto["TotalScore_MC"].tolist() == workbook["TotalScore_MC"].tolist()
+
+
+def test_smoke_workbook_path_ignores_resolved_table(dirs):
+    input_dir, ref_dir = dirs
+    overrides = {"mc_iterations": 300, "apply_eligibility_filter": False}
+    before = run_pipeline(load_config(None, {**overrides, "demand_source": "workbook"}), discover_inputs(input_dir, ref_dir), RunReport()).results
+    table = pd.DataFrame({"node": [1], "total_demand": [1.0], "total_transfers": [0.0], "package": ["p"]})
+    table.to_csv(input_dir / "Demand_resolved_S.csv", index=False, encoding="utf-8-sig")
+    after = run_pipeline(load_config(None, {**overrides, "demand_source": "workbook"}), discover_inputs(input_dir, ref_dir), RunReport()).results
+    assert after["TotalDemand"].tolist() == before["TotalDemand"].tolist()

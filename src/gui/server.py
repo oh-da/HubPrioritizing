@@ -260,8 +260,8 @@ def api_validate(state: ServerState, params: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "problems": [f"configuration error: {exc}"], "rows": [], "node_positions": []}
     report = RunReport()
     inputs = discover_inputs(input_dir, state.reference_dir)
-    problems = validate_inputs(inputs, report, cfg.spatial_source, cfg.on_stale_base_layer)
-    rows = inputs.summary_rows(cfg.spatial_source)
+    problems = validate_inputs(inputs, report, cfg.spatial_source, cfg.on_stale_base_layer, cfg.demand_source)
+    rows = inputs.summary_rows(cfg.spatial_source, cfg.demand_source)
     for r in rows:
         r["encoding"] = report.inputs.get(r["key"], {}).get("encoding")
     positions: list[dict[str, Any]] = []

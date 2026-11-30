@@ -131,7 +131,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
     cfg = _load_config_or_exit(args)
     report = RunReport()
     inputs = discover_inputs(args.input_dir, args.reference_dir, _parse_file_overrides(args.file))
-    problems = validate_inputs(inputs, report, cfg.spatial_source, cfg.on_stale_base_layer)
+    problems = validate_inputs(inputs, report, cfg.spatial_source, cfg.on_stale_base_layer, cfg.demand_source)
 
     print(f"Input directory:     {inputs.input_dir}")
     print(f"Reference directory: {inputs.reference_dir}")
@@ -139,7 +139,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
     print(f"spatial source:      {cfg.spatial_source}" + ("  (the polygon layers are not needed at run time)" if cfg.spatial_source == "h3_base" else ""))
     print()
     print(f"{'key':<18} {'req':<4} {'source':<10} {'date':<11} file")
-    for row in inputs.summary_rows(cfg.spatial_source):
+    for row in inputs.summary_rows(cfg.spatial_source, cfg.demand_source):
         req = "yes" if row["required"] else "opt"
         print(f"{row['key']:<18} {req:<4} {str(row['source'] or '-'):<10} {str(row['date'] or '-'):<11} {row['file'] or '(not found)'}")
         for ign in row["ignored"]:

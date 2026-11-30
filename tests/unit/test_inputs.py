@@ -228,3 +228,51 @@ def test_real_samples_discover_and_validate(real_fixtures_dir):
     assert all(("bus_terminals" in p) or ("taz" in p) for p in problems), problems
     df, enc = read_csv_auto(inputs.path("lines_mode"), hebrew_columns=["Line_Name"])
     assert enc == "cp1255" and "Line_ModelName" in df.columns
+
+
+# ---------------------------------------------------------------------------- demand source
+def _write_resolved_only(d: Path) -> None:
+    _write_minimal_inputs(d)
+    (d / "Nodes_w_results_04022026.xlsx").unlink()
+    (d / "Demand_resolved_V1.csv").write_text("node,total_demand,total_transfers,package\n1,15,0,tel_aviv/x\n", encoding="utf-8-sig")
+
+
+def test_demand_workbook_not_required_with_resolved_table(tmp_path):
+    from src.pipeline.inputs import effective_demand_source
+
+    _write_resolved_only(tmp_path)
+    inputs = discover_inputs(tmp_path, REFERENCE_DIR)
+    assert inputs.has("demand_resolved") and not inputs.has("demand")
+    assert effective_demand_source(inputs, "auto") == "resolved"
+    assert "demand" not in {s.key for s in inputs.missing_required(demand_source="auto")}
+    assert validate_inputs(inputs, demand_source="auto") == []
+    rows = {r["key"]: r["required"] for r in inputs.summary_rows(demand_source="auto")}
+    assert rows["demand"] is False
+
+
+def test_demand_workbook_required_on_workbook_path(tmp_path):
+    from src.pipeline.inputs import effective_demand_source
+
+    _write_resolved_only(tmp_path)
+    inputs = discover_inputs(tmp_path, REFERENCE_DIR)
+    assert effective_demand_source(inputs, "workbook") == "workbook"
+    assert "demand" in {s.key for s in inputs.missing_required(demand_source="workbook")}
+    assert any("'demand'" in p for p in validate_inputs(inputs, demand_source="workbook"))
+
+
+def test_resolved_required_when_forced(tmp_path):
+    from src.pipeline.inputs import effective_demand_source
+
+    _write_minimal_inputs(tmp_path)
+    inputs = discover_inputs(tmp_path, REFERENCE_DIR)
+    assert effective_demand_source(inputs, "auto") == "workbook" and effective_demand_source(inputs, "resolved") == "resolved"
+    assert validate_inputs(inputs, demand_source="auto") == []
+    missing = {s.key for s in inputs.missing_required(demand_source="resolved")}
+    assert "demand_resolved" in missing and "demand" not in missing
+
+
+def test_resolved_table_needs_its_columns(tmp_path):
+    _write_resolved_only(tmp_path)
+    (tmp_path / "Demand_resolved_V1.csv").write_text("node,demand\n1,15\n", encoding="utf-8-sig")
+    problems = validate_inputs(discover_inputs(tmp_path, REFERENCE_DIR), demand_source="auto")
+    assert any("total_demand" in p for p in problems)

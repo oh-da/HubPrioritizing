@@ -82,6 +82,14 @@ INPUT_SPECS: tuple[InputSpec, ...] = (
         description="2050 boardings/alightings per node, one sheet per regional model",
     ),
     InputSpec(
+        key="demand_resolved",
+        patterns=("Demand_resolved*.csv",),
+        kind="csv",
+        required=False,
+        description="Resolved demand per node (hubs network build); used instead of the workbook",
+        required_columns=("node", "total_demand"),
+    ),
+    InputSpec(
         key="line_names",
         patterns=("linesNames*.csv", "hebrew_line_names*.csv"),
         kind="csv",
@@ -260,8 +268,12 @@ class InputSet:
     def has(self, key: str) -> bool:
         return key in self.files
 
-    def is_required(self, spec: InputSpec, spatial_source: str | None = None) -> bool:
+    def is_required(self, spec: InputSpec, spatial_source: str | None = None, demand_source: str = "auto") -> bool:
         """Effective requirement of a spec for this input set.
+
+        The demand workbook is required only when it is the demand source: with
+        ``demand_source='auto'`` a ``Demand_resolved*.csv`` in the input directory stands in
+        for it, and ``'resolved'`` requires that table instead.
 
         The four polygon layers can be replaced by the H3 base layer: with
         ``spatial_source=None`` (no configured source) they are required only when
@@ -276,20 +288,24 @@ class InputSet:
                 required = False
         if spec.key == "h3_base" and spatial_source == "h3_base":
             required = True
+        if spec.key == "demand":
+            required = effective_demand_source(self, demand_source) == "workbook"
+        if spec.key == "demand_resolved":
+            required = demand_source == "resolved"
         return required
 
-    def missing_required(self, spatial_source: str | None = None) -> list[InputSpec]:
+    def missing_required(self, spatial_source: str | None = None, demand_source: str = "auto") -> list[InputSpec]:
         """Required specs (see :meth:`is_required`) that are absent."""
-        return [s for s in INPUT_SPECS if s.key not in self.files and self.is_required(s, spatial_source)]
+        return [s for s in INPUT_SPECS if s.key not in self.files and self.is_required(s, spatial_source, demand_source)]
 
-    def summary_rows(self, spatial_source: str | None = None) -> list[dict[str, object]]:
+    def summary_rows(self, spatial_source: str | None = None, demand_source: str = "auto") -> list[dict[str, object]]:
         rows = []
         for spec in INPUT_SPECS:
             chosen = self.files.get(spec.key)
             rows.append(
                 {
                     "key": spec.key,
-                    "required": self.is_required(spec, spatial_source),
+                    "required": self.is_required(spec, spatial_source, demand_source),
                     "file": str(chosen.path) if chosen else None,
                     "source": chosen.source if chosen else None,
                     "date": chosen.date if chosen else None,
@@ -390,11 +406,22 @@ def base_layer_staleness(inputs: InputSet) -> list[str]:
     return stale_sources(manifest, {k: inputs.path(k) for k in BASE_LAYER_SOURCE_KEYS})
 
 
+def effective_demand_source(inputs: "InputSet", demand_source: str = "auto") -> str:
+    """``'resolved'`` or ``'workbook'``: where a run takes node demand from.
+
+    ``'auto'`` means the resolved table when the input set holds one, else the workbook.
+    """
+    if demand_source == "resolved" or (demand_source == "auto" and inputs.has("demand_resolved")):
+        return "resolved"
+    return "workbook"
+
+
 def validate_inputs(
     inputs: InputSet,
     report: RunReport | None = None,
     spatial_source: str | None = None,
     on_stale_base_layer: str = "error",
+    demand_source: str = "auto",
 ) -> list[str]:
     """Return a list of problems (empty when the input set is usable).
 
@@ -415,7 +442,7 @@ def validate_inputs(
     if not inputs.input_dir.exists():
         problems.append(f"input directory does not exist: {inputs.input_dir}")
 
-    for spec in inputs.missing_required(spatial_source):
+    for spec in inputs.missing_required(spatial_source, demand_source):
         where = "reference dir" if spec.reference else "input dir"
         hint = " (run 'hubs prepare-base' or set spatial_source=shapefiles)" if spec.key == "h3_base" else ""
         problems.append(

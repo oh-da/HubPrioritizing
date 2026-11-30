@@ -13,11 +13,11 @@ from tests.network_synthetic import LINE_NODES, LINES, NODES, edit_csv, make_reg
 PKG = "packages/alpha/m1"
 
 
-def check(root):
+def check(root, known_areas=None):
     reg = read_registry(root)
     report = RunReport()
     cfg = RegistryConfig()
-    errors = check_registry(reg, form_stations(reg, cfg), cfg, report)
+    errors = check_registry(reg, form_stations(reg, cfg), cfg, report, known_areas=known_areas)
     return errors, [e.message for e in report.warnings]
 
 
@@ -178,3 +178,53 @@ def test_garbled_hebrew_is_an_error(tmp_path):
 ])
 def test_looks_garbled(text, expected):
     assert looks_garbled(text) is expected
+
+
+# ---------------------------------------------------------------------------- hand-edit mistakes
+def test_status_is_read_case_insensitively(tmp_path):
+    root = make_registry(tmp_path)
+    edit_csv(root / "packages/beta/m1b/lines.csv", lambda df: df.assign(status=" Active "))
+    assert read_registry(root).packages["beta/m1b"].lines.status.tolist() == ["active"]
+    assert check(root) == ([], [])
+
+
+def test_mistyped_status_is_an_error_not_a_dropped_line(tmp_path):
+    root = make_registry(tmp_path)
+    edit_csv(root / "packages/beta/m1b/lines.csv", lambda df: df.assign(status="actve"))
+    errors, _ = check(root)
+    assert len(errors) == 1 and "B1" in errors[0] and "actve" in errors[0] and "beta/m1b" in errors[0]
+
+
+def test_duplicate_rule_for_one_system_and_area_is_an_error(tmp_path):
+    root = make_registry(tmp_path)
+    add_rows(root / "demand_rules.csv", ["system", "station_area", "prefer", "notes"], [("rail", "AreaX", "national/rail", "second")])
+    errors, _ = check(root)
+    assert len(errors) == 1 and "rail" in errors[0] and "AreaX" in errors[0] and "demand_rules" in errors[0]
+
+
+def test_rule_area_must_be_an_area_of_the_base_layer(tmp_path):
+    root = make_registry(tmp_path)
+    assert check(root, known_areas={"AreaX", "AreaY"})[0] == []
+    errors, _ = check(root, known_areas={"Area-X", "AreaY"})
+    assert len(errors) == 1 and "AreaX" in errors[0] and "Area-X" in errors[0]
+
+
+def test_negative_demand_is_an_error(tmp_path):
+    root = make_registry(tmp_path)
+    edit_csv(root / PKG / "node_demand.csv", lambda df: df.assign(total_demand=df.total_demand.where(df.node != "102", "-5")))
+    errors, _ = check(root)
+    assert len(errors) == 1 and "102" in errors[0] and "negative" in errors[0]
+
+
+def test_demand_row_for_a_node_that_is_not_in_the_package_warns(tmp_path):
+    root = make_registry(tmp_path)
+    add_rows(root / PKG / "node_demand.csv", ["node", "total_demand", "total_transfers", "boardings", "alightings", "delivery"], [(1012, 900, "", "", "", "d0")])
+    errors, warnings = check(root)
+    assert errors == [] and len([w for w in warnings if "1012" in w and "node_demand" in w]) == 1
+
+
+def test_model_noise_below_zero_is_not_a_negative_value(tmp_path):
+    # the Haifa model sheet of V1.1 carries TransferBoardings = -0.000143 for node 400681
+    root = make_registry(tmp_path)
+    edit_csv(root / PKG / "node_demand.csv", lambda df: df.assign(total_transfers=df.total_transfers.where(df.node != "102", "-0.000143")))
+    assert check(root)[0] == []

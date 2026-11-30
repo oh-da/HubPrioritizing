@@ -1,7 +1,8 @@
 # Mass-transit network database (מסד נתוני קווי מתע"ן): design
 
-Status: **design for approval**, written 2026-11-30 and updated the same day with the planner's
-answers. Nothing is implemented; implementation will start when a real delivery (line shp,
+Status: **design**, written 2026-11-30 and updated the same day with the planner's answers.
+Part I of the plan (registry, build, the pipeline's `demand_source`, bootstrap of V1.1) was
+implemented on 2026-11-30; part II (deliveries) will start when a real delivery (line shp,
 stations shp, demand CSV) is available.
 It extends and replaces `2026-11-13-network-registry-design.md`: that draft kept demand out of
 the registry; here demand is part of it.
@@ -199,9 +200,10 @@ an active line of a system sits in another package.
 **The demand.** For each station the build will collect the *candidates*: every `node_demand`
 row of a node that belongs to the station. Then, in this order:
 
-1. one candidate, or several with the same value → it is used;
-2. a row in `demand_overrides.csv` (`space, source, node, use_package, notes`, keyed by one of
-   the station's network nodes) → the package it names;
+1. a row in `demand_overrides.csv` (`space, source, node, use_package, notes`, keyed by one of
+   the station's network nodes) → the package it names; a row naming a package that holds
+   no value for the station stops the build;
+2. one candidate, or several with the same value → it is used;
 3. `demand_rules.csv`: the row for the station's system and area (`area` of the station's cell
    in the H3 base layer; an exact area wins over `*`) → the first package in `prefer` that is a
    candidate;

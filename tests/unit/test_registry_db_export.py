@@ -10,7 +10,7 @@ from src.network_registry.settings import RegistryConfig
 from src.pipeline.report import RunReport
 from tests.network_synthetic import HEBREW_STATION, make_registry
 
-EMPTY_BASE = pd.DataFrame(columns=["area", "location"]).rename_axis("h3_index")
+EMPTY_BASE = pd.DataFrame({"area": ["AreaX"], "location": ["core"]}, index=pd.Index(["8a2d00000007fff"], name="h3_index"))
 TABLES = {"spaces", "systems", "packages", "deliveries", "lines", "nodes", "line_nodes", "node_demand", "stations",
           "station_nodes", "demand_rules", "demand_overrides", "resolved_nodes", "resolved_line_nodes", "demand_candidates"}
 
@@ -96,3 +96,14 @@ def test_schema_sql_documents_keys(tables, tmp_path):
     assert "PRIMARY KEY (build_version, space, source, line_id, seq)" in schema
     assert "FOREIGN KEY (build_version, space, source, node) REFERENCES nodes (build_version, space, source, node)" in schema
     assert "total_demand DOUBLE" in schema and "node BIGINT" in schema and "chosen BOOLEAN" in schema
+
+
+def test_empty_and_all_null_text_columns_are_written_as_strings(tables, tmp_path):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    db = write_db(tables, tmp_path)
+    for table, column in (("demand_overrides", "notes"), ("demand_overrides", "use_package"), ("lines", "export_id"), ("stations", "area")):
+        field = pq.read_schema(db / f"{table}.parquet").field(column)
+        assert pa.types.is_string(field.type) or pa.types.is_large_string(field.type), (table, column, field.type)
+    assert pa.types.is_integer(pq.read_schema(db / "demand_overrides.parquet").field("node").type)

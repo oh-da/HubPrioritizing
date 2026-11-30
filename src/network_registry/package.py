@@ -136,8 +136,8 @@ def normalise_table(df: pd.DataFrame, columns: Sequence[str], where: str) -> pd.
     """Give a table read as text its columns, order and types.
 
     Text is stripped; integer columns become ``int64`` (``is_stop`` blank = 1); float columns
-    become ``float64`` with blanks as NaN; a blank ``status`` becomes ``active``. Columns
-    outside ``columns`` are dropped.
+    become ``float64`` with blanks as NaN; a line's ``status`` is lower-cased and a blank one
+    becomes ``active``. Columns outside ``columns`` are dropped.
 
     Raises:
         RegistryError: If a column is missing or a key cannot be read as a whole number.
@@ -162,7 +162,8 @@ def normalise_table(df: pd.DataFrame, columns: Sequence[str], where: str) -> pd.
         else:
             out[col] = text.astype(object)
     if "status" in out.columns and "line_id" in out.columns:
-        out["status"] = out["status"].replace("", STATUS_ACTIVE)
+        # 'Active' and ' active ' are the same word; any other spelling is kept for the check
+        out["status"] = out["status"].str.lower().replace("", STATUS_ACTIVE)
     return out
 
 

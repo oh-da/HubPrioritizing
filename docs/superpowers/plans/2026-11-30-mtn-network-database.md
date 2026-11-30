@@ -10,6 +10,20 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-30-mtn-network-database-design.md` (sections are cited as Q1-Q15). Read it before any task.
 
+## Status
+
+- **Part I (Tasks 1-11): done on 2026-11-30**, branch `feature/mtn-network-database`, with one whole-branch review and its fixes. Suite: 529 passed; the one failure (`tests/unit/test_inputs.py::test_real_samples_discover_and_validate`) existed before this work.
+- **Task 10, Step 3 is open**: the planner has not reviewed `data/network/bootstrap/line_map_v1_1.csv` or the decisions; `data/network/` was written from the draft map and is re-bootstrapped after the review.
+- **Part II (Tasks 12-17): not started.**
+- Decisions taken during Part I that differ from this plan or the spec:
+  - a line with fewer than 2 nodes is a warning, not an error (V1.1 has `R326-1`, `R326-2`);
+  - an override is checked before the single-candidate shortcut, so a mistyped one stops the build;
+  - `check_registry` takes `known_areas`; a rule for an area the base layer lacks, or two rules for one system and area, stop the build;
+  - a line `status` other than `active` / `retired` stops the build; demand below `-demand_equal_tol` stops it;
+  - `write_build` refuses any input file name `hubs run` accepts and cleans only a directory that holds `network_manifest.json`;
+  - `TABLE_KEYS` foreign keys are `{child columns: (parent table, parent columns)}`;
+  - the acceptance test asserts members, tier, demand, score and rank order, not rank numbers.
+
 ## Read this first
 
 A common misreading of this plan is that it rewrites how the network enters the model. It does

@@ -14,7 +14,8 @@ from src.pipeline.inputs import read_csv_auto
 from src.pipeline.report import RunReport
 from tests.network_synthetic import LINE_NODES, LINES, edit_csv, make_registry, read_csv, write_csv
 
-EMPTY_BASE = pd.DataFrame(columns=["area", "location"]).rename_axis("h3_index")
+# a base layer that knows the area named by the synthetic rule; no station lies in its one cell
+EMPTY_BASE = pd.DataFrame({"area": ["AreaX"], "location": ["core"]}, index=pd.Index(["8a2d00000007fff"], name="h3_index"))
 NODE_ALIASES = ["space", "source", "node", "export_node", "notes"]
 LINE_ALIASES = ["space", "source", "line_id", "export_id", "notes"]
 LINKS = ["station_id", "space", "source", "node", "status", "distance_m", "same_number", "notes"]
@@ -191,3 +192,31 @@ def test_export_ids_only_on_network_nodes(tmp_path):
     assert pd.isna(st.loc[st.node == 900, "export_node"]).all()
     assert st.loc[st.on_line, "export_node"].tolist() == st.loc[st.on_line, "node"].tolist()
     assert set(zip(line_export.package, line_export.line_id, line_export.export_id)) == {("alpha/m1", "A1", "A1"), ("beta/m1b", "B1", "B1"), ("national/rail", "R1", "R1")}
+
+
+def test_misspelled_rule_area_stops_the_build(tmp_path):
+    root = make_registry(tmp_path)
+    edit_csv(root / "demand_rules.csv", lambda df: df.assign(station_area=df.station_area.replace("AreaX", "Area-X")))
+    with pytest.raises(RegistryError, match="Area-X"):
+        build(root)
+
+
+def test_write_refuses_a_directory_with_hand_kept_inputs_under_any_name(tmp_path):
+    result = build(make_registry(tmp_path / "reg"))
+    for name in ("All_nodes+lines_18062026.csv", "All_nodes_lines_old.csv", "Lines_and_Planned_Mode_V0.csv", "Demand_resolved_V0.csv"):
+        out = tmp_path / name.replace(".", "_")
+        out.mkdir()
+        (out / name).write_text("x\n", "utf-8")
+        with pytest.raises(RegistryError, match="hubs run"):
+            write_build(result, out)
+
+
+def test_overwrite_never_deletes_files_of_a_directory_that_is_not_a_build(tmp_path):
+    result = build(make_registry(tmp_path / "reg"))
+    out = tmp_path / "originals"
+    out.mkdir()
+    kept = out / "Lines_and_Planned_Mode_V1.1.csv"
+    kept.write_text("hand kept\n", "utf-8")
+    with pytest.raises(RegistryError, match="not a build directory"):
+        write_build(result, out, overwrite=True)
+    assert kept.read_text("utf-8") == "hand kept\n"

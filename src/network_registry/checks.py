@@ -15,7 +15,7 @@ from typing import Iterable
 import pandas as pd
 
 from ..pipeline.report import RunReport
-from .package import STATUS_ACTIVE, Registry
+from .package import STATUS_ACTIVE, STATUS_RETIRED, Registry
 from .resolve import split_packages
 from .settings import RegistryConfig
 
@@ -55,7 +55,13 @@ def _garbled(df: pd.DataFrame, columns: Iterable[str]) -> list[tuple[str, str]]:
     return [(c, v) for c in columns if c in df.columns for v in df[c] if looks_garbled(v)]
 
 
-def check_registry(reg: Registry, stations: pd.DataFrame, cfg: RegistryConfig, report: RunReport) -> list[str]:
+def check_registry(
+    reg: Registry,
+    stations: pd.DataFrame,
+    cfg: RegistryConfig,
+    report: RunReport,
+    known_areas: Iterable[str] | None = None,
+) -> list[str]:
     """Run every structural check of the registry.
 
     Args:
@@ -63,6 +69,9 @@ def check_registry(reg: Registry, stations: pd.DataFrame, cfg: RegistryConfig, r
         stations: Output of ``form_stations`` for it.
         cfg: ``node_position_tolerance_m`` bounds the same-number warning.
         report: Receives the warnings (section ``registry``).
+        known_areas: The area names a station can have (the base layer's, plus
+            ``"Unknown"``). When given, a rule for any other area is an error: a
+            misspelled area would otherwise never match and the ``*`` row would win.
 
     Returns:
         The error messages; an empty list means the registry can be built.
@@ -76,6 +85,13 @@ def check_registry(reg: Registry, stations: pd.DataFrame, cfg: RegistryConfig, r
     for system, pkg in network_package.items():
         if pkg not in packages:
             errors.append(f"systems.csv: system '{system}' names package '{pkg}', which does not exist")
+    rule_keys = reg.demand_rules[["system", "station_area"]]
+    for system, area in rule_keys[rule_keys.duplicated()].drop_duplicates().itertuples(index=False):
+        errors.append(f"demand_rules.csv: more than one row for system '{system}' and area '{area}'; one rule per system and area")
+    if known_areas is not None:
+        known = set(known_areas) | {"*"}
+        for area in sorted(set(reg.demand_rules["station_area"]) - known):
+            errors.append(f"demand_rules.csv: station_area '{area}' is not an area of the base layer; write '*' or one of {sorted(known - {'*'})}")
     for system, prefer in zip(reg.demand_rules["system"], reg.demand_rules["prefer"]):
         if system not in network_package:
             errors.append(f"demand_rules.csv: unknown system '{system}'")
@@ -109,6 +125,17 @@ def check_registry(reg: Registry, stations: pd.DataFrame, cfg: RegistryConfig, r
         dup_nodes = sorted(set(pkg.nodes["node"][pkg.nodes["node"].duplicated()].astype(int)))
         if dup_nodes:
             errors.append(f"{key}: node(s) {dup_nodes} appear more than once in nodes.csv (one position per node)")
+
+        for line_id, status in zip(pkg.lines["line_id"], pkg.lines["status"]):
+            if status not in (STATUS_ACTIVE, STATUS_RETIRED):
+                errors.append(f"{key}: line '{line_id}' has status '{status}'; write '{STATUS_ACTIVE}' or '{STATUS_RETIRED}' (any other word would leave the line out of the build)")
+        floor = -cfg.demand_equal_tol  # model outputs carry float noise such as -0.000143
+        negative = sorted(set(pkg.node_demand.loc[(pkg.node_demand["total_demand"] < floor) | (pkg.node_demand["total_transfers"] < floor), "node"].astype(int)))
+        if negative:
+            errors.append(f"{key}: node_demand.csv has a negative value for node(s) {negative}")
+        stray = sorted(set(pkg.node_demand["node"].astype(int)) - set(pkg.nodes["node"].astype(int)))
+        if stray:
+            report.warn("registry", f"{key}: node_demand.csv has rows for node(s) {stray[:20]}, which are not in nodes.csv; their demand is not used")
 
         known_lines = set(pkg.lines["line_id"])
         orphan = sorted(set(pkg.line_nodes["line_id"]) - known_lines)

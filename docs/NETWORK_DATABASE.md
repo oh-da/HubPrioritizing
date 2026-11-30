@@ -64,8 +64,8 @@ order and never adds candidates together:
 
 | Order | Condition | `decided_by` |
 |---|---|---|
-| 1 | one candidate, or all candidates equal (within `demand_equal_tol`) | `single` |
-| 2 | a row of `demand_overrides.csv` for one of the station's network nodes | `override` |
+| 1 | a row of `demand_overrides.csv` for one of the station's network nodes; it must name a package that holds a value for the station | `override` |
+| 2 | one candidate, or all candidates equal (within `demand_equal_tol`) | `single` |
 | 3 | `demand_rules.csv`: the row of the station's system and area names the preferred packages; an exact area wins over `*`; every system of the station must name the same package | `rule` |
 | 4 | none of the above | the build stops and lists the station |
 | 5 | no candidate at all | `missing`, demand 0 |
@@ -93,8 +93,9 @@ hubs compare runs/V1.1/out runs/V1.2/out             # what changed in hubs, sco
 
 - `check` and `build` exit with code 1 and list every problem when the registry cannot be
   built.
-- `build` refuses a directory that holds the files of another version (`hubs run` picks its
-  inputs by file name); `--overwrite` replaces them.
+- `build` refuses a directory that holds other input files `hubs run` would read, under any
+  name it accepts (`hubs run` picks its inputs by file name). `--overwrite` replaces the files
+  of an earlier build; a directory that is not a build directory is never cleaned.
 - The build writes `Demand_resolved_<version>.csv`. `hubs run` uses it instead of the demand
   workbook when it is in the input directory (`demand_source = auto`), by an exact lookup of
   the node number. `demand_source = workbook` forces the workbook, `resolved` the table.
@@ -161,9 +162,11 @@ WHERE a.build_version = 'V1.1' AND b.build_version = 'V1.2' AND a.package <> b.p
 | an active line of a system outside the system's package | a line with fewer than 2 nodes |
 | the same exported number for two stations, or the same exported ID for two lines, with no alias | lookalike line IDs (`BRT1-1`, `BRT11`, `brt011`) |
 | a duplicated line or node in a package; a line without nodes; a line node missing from `nodes.csv` | a direction without its opposite (`-1` / `-2`, `_N` / `_S`) |
-| an unknown mode, system, space or package name | a demand-only node in no confirmed station |
-| a repeated `seq` in a line | the same number of one numbering more than 150 m apart in two packages |
-| Hebrew text read with the wrong encoding | exported nodes without demand |
+| an unknown mode, system, space or package name; a `status` other than `active` / `retired` | a demand-only node in no confirmed station |
+| a repeated `seq` in a line; a negative demand value | the same number of one numbering more than 150 m apart in two packages |
+| two rules for one system and area; a rule for an area the base layer does not have | a demand row for a node that is not in `nodes.csv` |
+| an override naming a package that holds no value for the station | exported nodes without demand |
+| Hebrew text read with the wrong encoding | |
 
 ## Q7 (B). How was the registry started?
 
@@ -182,8 +185,15 @@ hubs network bootstrap --input-dir tests/fixtures/real --line-map data/network/b
   (kept as `retired`), 39 nodes snapped as the pipeline snaps them, 4 nodes at two positions
   more than 150 m apart.
 - `tests/golden/test_registry_bootstrap.py` proves the result: of the 165 hubs of the V1.1
-  run, 163 are identical after the registry build. The other two both contain node `521039`,
-  which keeps one of its two positions.
+  run, 163 keep their members, tier, demand and score after the registry build. The other two
+  both contain node `521039`, which keeps one of its two positions: the hub התדהר/התעשייה,
+  רעננה (מטרופוליני, 131,657 passengers/day, rank 6 in its tier and area) is not formed, and
+  the hub ויצמן/טשרניחובסקי, כפר סבא gains the two `M1` lines (score 4.33 to 4.47).
+- Rank numbers therefore move for many of the 163 (the hubs ranked below the missing one
+  shift up); their order among themselves is unchanged, and the test asserts it. The
+  registry in `data/network/` gives these ranks until the planner decides node `521039`.
+- Outside the exported hubs, the groups of nodes `51216` and `51221` show half their V1.1
+  demand: the V1.1 run counted a node at two positions twice.
 - The bootstrap kept today's faults on purpose. The 75 Ashdod-Ashkelon nodes inside the Tel
   Aviv area still have no demand; correcting them is a recorded change of its own.
 

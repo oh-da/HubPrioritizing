@@ -12,7 +12,11 @@ from tests.synthetic import make_synthetic_dirs
 
 @pytest.fixture()
 def ref(tmp_path):
-    return make_synthetic_dirs(tmp_path / "syn")[1]  # holds h3_base.parquet
+    ref_dir = make_synthetic_dirs(tmp_path / "syn")[1]  # holds h3_base.parquet
+    base = pd.read_parquet(ref_dir / "h3_base.parquet")
+    extra = base.iloc[[0]].assign(h3_index="8a2d00000007fff", area="AreaX")   # the area named by the synthetic rule
+    pd.concat([base, extra], ignore_index=True).to_parquet(ref_dir / "h3_base.parquet", index=False)
+    return ref_dir
 
 
 def test_build_writes_inputs_and_db(tmp_path, ref, capsys):

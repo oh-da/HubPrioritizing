@@ -219,7 +219,9 @@ def write_db(
     for name, df in tables.items():
         if len(df):
             version = str(df[BV].iloc[0])
-        df.to_parquet(db / f"{name}.parquet", index=False, compression="zstd")
+        # text columns are written as strings even when empty or all null, as schema.sql says
+        text = [c for c in df.columns if df[c].dtype == object]
+        df.astype({c: "string" for c in text}).to_parquet(db / f"{name}.parquet", index=False, compression="zstd")
     (db / "schema.sql").write_text(schema_sql(tables), encoding="utf-8")
     (db / "databricks_load.sql").write_text(databricks_load_sql(tables, version, catalog, schema, volume), encoding="utf-8")
     return db

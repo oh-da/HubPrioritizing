@@ -4,8 +4,9 @@ One demand value per station.
 Every ``node_demand`` row of a node that belongs to a station is a *candidate*. The value of
 a station is decided in this order (design, Q6):
 
-1. one candidate, or candidates that all carry the same value;
-2. a row of ``demand_overrides.csv`` for one of the station's network nodes;
+1. a row of ``demand_overrides.csv`` for one of the station's network nodes (it must name
+   a package that holds a value for the station, also where there is only one);
+2. one candidate, or candidates that all carry the same value;
 3. ``demand_rules.csv``: for each system of the station, the row of its area (an exact
    area wins over ``*``) names the preferred packages; every system must name the same one;
 4. nothing decides: a problem, the build stops;
@@ -140,9 +141,8 @@ def resolve_demand(
         how = DECIDED_UNDECIDED
 
         spread = float(cand["total_demand"].max() - cand["total_demand"].min())
-        if n == 1 or spread <= cfg.demand_equal_tol:
-            winner, how = packages[0], DECIDED_SINGLE
-        elif sid in override_of:
+        if sid in override_of:
+            # an override is checked even where it changes nothing: a mistyped one must not pass
             wanted = sorted(set(override_of[sid]))
             if len(wanted) > 1:
                 problems.append(f"station {sid}: demand_overrides.csv names several packages {wanted}")
@@ -150,6 +150,8 @@ def resolve_demand(
                 problems.append(f"station {sid}: the override names {wanted[0]}, which holds no demand for it; candidates: {described}")
             else:
                 winner, how = wanted[0], DECIDED_OVERRIDE
+        elif n == 1 or spread <= cfg.demand_equal_tol:
+            winner, how = packages[0], DECIDED_SINGLE
         else:
             area = str(areas.get(sid, "Unknown"))
             answers = {s: _rule_choice(s, area, rules, packages) for s in systems_of.get(sid, [])}

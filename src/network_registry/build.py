@@ -21,12 +21,13 @@ from typing import Any
 
 import pandas as pd
 
+from ..pipeline.inputs import SPEC_BY_KEY
 from ..pipeline.report import RunReport
 from .checks import check_registry
 from .package import CSV_ENCODING, STATUS_ACTIVE, Registry, RegistryError
 from .resolve import DECIDED_MISSING, demand_candidates, resolve_demand
 from .settings import RegistryConfig
-from .stations import form_stations, station_areas
+from .stations import UNKNOWN_AREA, form_stations, station_areas
 
 NODESLINES_COLS = ["node", "LINE_ID", "X", "Y"]
 LINES_MODE_COLS = ["Line_ModelName", "Mode_Planned", "Line_Name", "Line_Description", "Area"]
@@ -35,6 +36,9 @@ LINE_EXPORT_COLS = ["package", "line_id", "export_id"]
 
 # the build files hubs run discovers by name; another version's copies must not stay beside them
 PIPELINE_FILE_STEMS = ("All_nodeslines", "Lines_and_Planned_Mode", "Demand_resolved")
+# every name hubs run accepts for those three inputs (All_nodes+lines*, All_nodes_lines*, ...)
+PIPELINE_INPUT_PATTERNS: tuple[str, ...] = tuple(p for key in ("nodeslines", "lines_mode", "demand_resolved") for p in SPEC_BY_KEY[key].patterns)
+MANIFEST_NAME = "network_manifest.json"
 
 
 @dataclass
@@ -125,7 +129,8 @@ def build_network(reg: Registry, base: pd.DataFrame, cfg: RegistryConfig, versio
             number / ID collides; ``problems`` lists everything found.
     """
     stations = form_stations(reg, cfg, report)
-    problems = check_registry(reg, stations, cfg, report)
+    known_areas = {str(a) for a in base["area"].dropna().unique()} | {UNKNOWN_AREA} if "area" in base.columns else None
+    problems = check_registry(reg, stations, cfg, report, known_areas=known_areas)
     areas = station_areas(stations, base, cfg.h3_resolution)
     resolved, candidates, more = resolve_demand(demand_candidates(reg, stations), stations, areas, reg.demand_rules, reg.demand_overrides, cfg, report)
     problems += more
@@ -212,21 +217,29 @@ def write_build(result: BuildResult, out_dir: Path | str, overwrite: bool = Fals
         result: The build.
         out_dir: Target directory, later used as ``hubs run --input-dir``.
         overwrite: Delete the pipeline input files of another build version found there.
+            Only a directory an earlier build wrote (it holds ``network_manifest.json``)
+            is ever cleaned; hand-kept input files are never deleted.
 
     Returns:
         ``name -> path`` of the files written.
 
     Raises:
-        RegistryError: If ``out_dir`` holds pipeline input files of another version and
-            ``overwrite`` is false (``hubs run`` chooses inputs by file name, so two builds
-            in one directory would make the choice depend on the names).
+        RegistryError: If ``out_dir`` holds, under any name ``hubs run`` accepts, input files
+            other than this version's, and ``overwrite`` is false or the directory is not
+            a build directory (``hubs run`` chooses inputs by file name, so two sets in
+            one directory would make the choice depend on the names).
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     names = {stem: f"{stem}_{result.version}.csv" for stem in PIPELINE_FILE_STEMS}
-    others = sorted(p for stem in PIPELINE_FILE_STEMS for p in out_dir.glob(f"{stem}*") if p.name != names[stem])
-    if others and not overwrite:
-        raise RegistryError(f"{out_dir} already holds another build ({', '.join(p.name for p in others)}); use another directory or --overwrite")
+    mine = set(names.values())
+    others = sorted({p for pattern in PIPELINE_INPUT_PATTERNS for p in out_dir.glob(pattern) if p.name not in mine})
+    if others:
+        found = ", ".join(p.name for p in others)
+        if not (out_dir / MANIFEST_NAME).exists():
+            raise RegistryError(f"{out_dir} holds input files hubs run would read ({found}) and is not a build directory; build into another directory")
+        if not overwrite:
+            raise RegistryError(f"{out_dir} already holds another build's input files that hubs run would read ({found}); use another directory or --overwrite")
     for p in others:
         p.unlink()
 
@@ -236,7 +249,7 @@ def write_build(result: BuildResult, out_dir: Path | str, overwrite: bool = Fals
         "demand_resolved": out_dir / names["Demand_resolved"],
         "demand_candidates": out_dir / "demand_candidates.csv",
         "demand_missing": out_dir / "demand_missing.csv",
-        "manifest": out_dir / "network_manifest.json",
+        "manifest": out_dir / MANIFEST_NAME,
         "check": out_dir / "network_check.md",
     }
     result.nodeslines.to_csv(paths["nodeslines"], index=False, encoding=CSV_ENCODING)

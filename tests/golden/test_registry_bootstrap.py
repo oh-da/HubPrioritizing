@@ -89,6 +89,16 @@ def test_registry_reproduces_v1_1(acceptance):
     assert len(changed_ids) <= 2 * len(two_places)
     assert (table["match"] == "hub_id").sum() >= len(table) - len(changed_ids)
 
+    # ranks: a hub that is not formed shifts the hubs below it, so rank numbers move; the
+    # order of the unchanged hubs among themselves must not
+    same = table[(table["match"] == "hub_id") & ~table["hub_id_a"].isin(changed_ids)]
+    assert len(same) >= 160
+    overall = same.dropna(subset=["Rank_TS_MC_a", "Rank_TS_MC_b"]).sort_values("Rank_TS_MC_a")
+    assert overall["Rank_TS_MC_b"].is_monotonic_increasing
+    ranked = same.dropna(subset=["RankByHubTypeMetro_a", "RankByHubTypeMetro_b"])
+    for _, grp in ranked.groupby(["HubType_a", "Metro_a"]):
+        assert grp.sort_values("RankByHubTypeMetro_a")["RankByHubTypeMetro_b"].is_monotonic_increasing
+
 
 def test_bootstrap_reproduces_the_demand_fault_it_is_meant_to_keep(acceptance):
     """The 75 Ashdod-Ashkelon nodes inside the Tel Aviv area have no demand today; the

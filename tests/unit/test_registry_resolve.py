@@ -132,3 +132,18 @@ def test_ratio_warning_names_winner(tmp_path):
     assert not any("S000001" in m for m in warnings(3.0))            # 8000 / 5000 = 1.6
     hit = [m for m in warnings(1.5) if "S000001" in m]
     assert len(hit) == 1 and "national/rail" in hit[0]
+
+
+def test_override_to_non_candidate_is_a_problem_even_with_one_candidate(tmp_path):
+    root = make_registry(tmp_path)
+    write_csv(root / "demand_overrides.csv", [dict(zip(OVERRIDES, ("alpha", "m1", 101, "national/rail", "typo")))], OVERRIDES)
+    r, _, problems = run(root)
+    assert len(problems) == 1 and "alpha/m1:101" in problems[0] and "national/rail" in problems[0]
+    assert by_station(r).loc["alpha/m1:101", "decided_by"] == "undecided"
+
+
+def test_valid_override_on_a_single_candidate_is_recorded_as_override(tmp_path):
+    root = make_registry(tmp_path)
+    write_csv(root / "demand_overrides.csv", [dict(zip(OVERRIDES, ("alpha", "m1", 101, "alpha/m1", "")))], OVERRIDES)
+    r, _, problems = run(root)
+    assert problems == [] and by_station(r).loc["alpha/m1:101", ["total_demand", "decided_by"]].tolist() == [1000.0, "override"]

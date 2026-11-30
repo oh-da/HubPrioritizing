@@ -107,6 +107,28 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp.add_argument("--input-dir", type=Path, default=None, help="optional directory whose h3_base*.parquet overrides the reference copy")
     p_exp.add_argument("--file", action="append", default=[], metavar="KEY=PATH", help="pin a specific file (h3_base=PATH)")
 
+    from .network_registry.settings import REGISTRY_KEYS
+
+    p_reg = sub.add_parser("network", help="the network registry: lines, nodes and demand per space and source (docs/NETWORK_DATABASE.md)")
+    reg_sub = p_reg.add_subparsers(dest="network_command", required=True)
+
+    def add_registry_common(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--registry", type=Path, default=Path("data") / "network", help="the registry directory (default: data/network)")
+        p.add_argument("--reference-dir", type=Path, default=REFERENCE_DATA_DIR, help=f"directory holding h3_base.parquet (default: {REFERENCE_DATA_DIR})")
+        p.add_argument("--config", type=Path, help="registry.yaml with configuration overrides")
+        p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help=f"override a registry setting (repeatable). Keys: {', '.join(REGISTRY_KEYS)}")
+
+    p_rchk = reg_sub.add_parser("check", help="run every check and decide each station's demand source; write nothing")
+    add_registry_common(p_rchk)
+    p_rbld = reg_sub.add_parser("build", help="write the inputs hubs run reads, the reports and the db tables")
+    add_registry_common(p_rbld)
+    p_rbld.add_argument("--out", required=True, type=Path, help="build directory, later used as hubs run --input-dir")
+    p_rbld.add_argument("--version", required=True, help="name of the build, written into the file names")
+    p_rbld.add_argument("--overwrite", action="store_true", help="replace the files of another build version found in --out")
+    p_rbld.add_argument("--db-catalog", default="main", help="Databricks catalog named in db/databricks_load.sql (default: main)")
+    p_rbld.add_argument("--db-schema", default="mtn_network", help="Databricks schema named in the load script (default: mtn_network)")
+    p_rbld.add_argument("--db-volume", default="/Volumes/main/mtn_network/builds", help="volume path the db/ folder is uploaded under")
+
     return parser
 
 
@@ -230,6 +252,13 @@ def cmd_export_h3(args: argparse.Namespace) -> int:
     return export_h3_from_cli(args)
 
 
+def cmd_network(args: argparse.Namespace) -> int:
+    from .network_registry import run as registry_run
+
+    actions = {"check": registry_run.check_from_cli, "build": registry_run.build_from_cli}
+    return actions[args.network_command](args)
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     try:
         from .pipeline.run import run_from_cli  # implemented in PR 8
@@ -241,7 +270,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    handlers = {"validate": cmd_validate, "show-config": cmd_show_config, "run": cmd_run, "prepare-base": cmd_prepare_base, "export-h3": cmd_export_h3, "compare": cmd_compare, "compare-network": cmd_compare_network, "runs": cmd_runs, "serve": cmd_serve}
+    handlers = {"validate": cmd_validate, "show-config": cmd_show_config, "run": cmd_run, "prepare-base": cmd_prepare_base, "export-h3": cmd_export_h3, "compare": cmd_compare, "compare-network": cmd_compare_network, "runs": cmd_runs, "serve": cmd_serve, "network": cmd_network}
     return handlers[args.command](args)
 
 

@@ -129,6 +129,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_rbld.add_argument("--db-schema", default="mtn_network", help="Databricks schema named in the load script (default: mtn_network)")
     p_rbld.add_argument("--db-volume", default="/Volumes/main/mtn_network/builds", help="volume path the db/ folder is uploaded under")
 
+    p_rmap = reg_sub.add_parser("draft-line-map", help="draft the line -> space, source, system table from a lines file")
+    p_rmap.add_argument("--input-dir", required=True, type=Path, help="directory with All_nodeslines*.csv and Lines_and_Planned_Mode*.csv")
+    p_rmap.add_argument("--reference-dir", type=Path, default=REFERENCE_DATA_DIR, help=argparse.SUPPRESS)
+    p_rmap.add_argument("--out", required=True, type=Path, help="CSV to write (then corrected by hand)")
+    p_rboot = reg_sub.add_parser("bootstrap", help="write a new registry from the national flat files and the demand workbook")
+    p_rboot.add_argument("--input-dir", required=True, type=Path, help="directory with the two flat files and Nodes_w_results*.xlsx")
+    p_rboot.add_argument("--line-map", required=True, type=Path, help="the corrected table of draft-line-map")
+    p_rboot.add_argument("--registry", type=Path, default=Path("data") / "network", help="registry directory to create (default: data/network)")
+    p_rboot.add_argument("--reference-dir", type=Path, default=REFERENCE_DATA_DIR, help=f"directory holding h3_base.parquet (default: {REFERENCE_DATA_DIR})")
+
     return parser
 
 
@@ -255,7 +265,12 @@ def cmd_export_h3(args: argparse.Namespace) -> int:
 def cmd_network(args: argparse.Namespace) -> int:
     from .network_registry import run as registry_run
 
-    actions = {"check": registry_run.check_from_cli, "build": registry_run.build_from_cli}
+    actions = {
+        "check": registry_run.check_from_cli,
+        "build": registry_run.build_from_cli,
+        "draft-line-map": registry_run.draft_line_map_from_cli,
+        "bootstrap": registry_run.bootstrap_from_cli,
+    }
     return actions[args.network_command](args)
 
 

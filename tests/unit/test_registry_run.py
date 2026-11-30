@@ -76,3 +76,57 @@ def test_missing_registry_or_base_layer_is_a_clear_error(tmp_path, ref, capsys):
     reg = make_registry(tmp_path / "reg")
     assert main(["network", "check", "--registry", str(reg), "--reference-dir", str(tmp_path / "empty")]) == 1
     assert "prepare-base" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------------------- bootstrap
+def _bootstrap(tmp_path, capsys=None):
+    input_dir, ref_dir = make_synthetic_dirs(tmp_path / "syn")
+    line_map = tmp_path / "line_map.csv"
+    assert main(["network", "draft-line-map", "--input-dir", str(input_dir), "--out", str(line_map)]) == 0
+    # the planner's correction: the synthetic rail line of area 'Tel Aviv' is a system of its own
+    m = pd.read_csv(line_map, encoding="utf-8-sig")
+    m.loc[(m.space == "tel_aviv") & (m.system == "israel_rail"), "system"] = "tel_aviv_rail"
+    m.to_csv(line_map, index=False, encoding="utf-8-sig")
+    reg = tmp_path / "reg"
+    code = main(["network", "bootstrap", "--input-dir", str(input_dir), "--reference-dir", str(ref_dir), "--line-map", str(line_map), "--registry", str(reg)])
+    return code, input_dir, ref_dir, line_map, reg
+
+
+def test_draft_line_map_cli_writes_one_row_per_line(tmp_path):
+    _, _, _, line_map, _ = _bootstrap(tmp_path)
+    m = pd.read_csv(line_map, encoding="utf-8-sig")
+    assert m.line_id.is_unique and {"Red-N", "rail_1_1", "m0810a"} <= set(m.line_id)
+    assert m.set_index("line_id").loc["rail_2_1", ["space", "system"]].tolist() == ["national", "israel_rail"]
+    assert "אדום" in set(m.line_name)
+
+
+def test_bootstrap_cli_writes_a_registry_that_builds(tmp_path, capsys):
+    code, _, ref_dir, _, reg = _bootstrap(tmp_path)
+    assert code == 0
+    assert (reg / "packages/tel_aviv/ta5087/lines.csv").exists() and (reg / "packages/national/rail_compiled/package.yaml").exists()
+    decisions = pd.read_csv(reg / "bootstrap_decisions.csv", encoding="utf-8-sig")
+    assert {"duplicate_line_row", "line_without_nodes", "nodes_without_line_row"} <= set(decisions.kind)
+    out = tmp_path / "build"
+    assert main(["network", "build", "--registry", str(reg), "--reference-dir", str(ref_dir), "--out", str(out), "--version", "S1"]) == 0
+    resolved = pd.read_csv(out / "Demand_resolved_S1.csv", encoding="utf-8-sig").set_index("node")
+    assert resolved.loc[1, "total_demand"] == 60000 and resolved.loc[9, "package"] == "national/rail_compiled"
+    printed = capsys.readouterr().out
+    assert "bootstrap_decisions.csv" in printed
+
+
+def test_bootstrap_refuses_a_registry_that_is_not_empty(tmp_path, capsys):
+    code, input_dir, ref_dir, line_map, reg = _bootstrap(tmp_path)
+    assert code == 0
+    again = main(["network", "bootstrap", "--input-dir", str(input_dir), "--reference-dir", str(ref_dir), "--line-map", str(line_map), "--registry", str(reg)])
+    assert again == 1 and "not empty" in capsys.readouterr().out
+
+
+def test_bootstrap_reports_a_line_missing_from_the_map(tmp_path, capsys):
+    input_dir, ref_dir = make_synthetic_dirs(tmp_path / "syn")
+    line_map = tmp_path / "line_map.csv"
+    main(["network", "draft-line-map", "--input-dir", str(input_dir), "--out", str(line_map)])
+    m = pd.read_csv(line_map, encoding="utf-8-sig")
+    m[m.line_id != "Red-N"].to_csv(line_map, index=False, encoding="utf-8-sig")
+    code = main(["network", "bootstrap", "--input-dir", str(input_dir), "--reference-dir", str(ref_dir), "--line-map", str(line_map), "--registry", str(tmp_path / "reg")])
+    assert code == 1 and "Red-N" in capsys.readouterr().out
+    assert not (tmp_path / "reg" / "packages").exists()

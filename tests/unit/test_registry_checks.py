@@ -115,8 +115,9 @@ def test_duplicate_seq(tmp_path):
 def test_line_with_one_node(tmp_path):
     root = make_registry(tmp_path)
     edit_csv(root / PKG / "line_nodes.csv", lambda df: df[df.seq == "1"])
-    errors, _ = check(root)
-    assert len(errors) == 1 and "fewer than 2" in errors[0]
+    errors, warnings = check(root)
+    # V1.1 has two such lines (R326-1, R326-2); they count at their node today, so the build keeps them
+    assert errors == [] and len([w for w in warnings if "fewer than 2" in w and "A1" in w]) == 1
 
 
 def test_retired_line_is_not_checked(tmp_path):

@@ -18,7 +18,7 @@ from ..pipeline.report import RunReport
 from ..pipeline.settings import ConfigError, parse_set_overrides
 from .build import BuildResult, build_network, write_build
 from .db_export import db_tables, write_db
-from .package import Registry, RegistryError, read_registry
+from .package import CSV_ENCODING, Registry, RegistryError, read_registry, write_registry
 from .settings import RegistryConfig, load_registry_config
 
 BASE_LAYER_NAME = "h3_base.parquet"
@@ -105,4 +105,73 @@ def build_from_cli(args: Any) -> int:
         print(f"  {name:18s}: {path}")
     print(f"  {'db':18s}: {db}")
     print(f"next: hubs run --input-dir {args.out} --output-dir <OUT>")
+    return 0
+
+
+def _read_v11(args: Any):
+    """The national flat files and the workbook of an input directory, through the pipeline's discovery."""
+    from ..pipeline.inputs import discover_inputs, read_csv_auto, read_excel_sheets
+
+    inputs = discover_inputs(args.input_dir, args.reference_dir)
+    missing = [k for k in ("nodeslines", "lines_mode") if not inputs.has(k)]
+    if missing:
+        raise RegistryError(f"{args.input_dir}: missing input file(s) for {missing}")
+    nodes_df, _ = read_csv_auto(inputs.path("nodeslines"))
+    lines_df, _ = read_csv_auto(inputs.path("lines_mode"), hebrew_columns=["Line_Name", "Line_Description"])
+    return inputs, nodes_df, lines_df, read_excel_sheets
+
+
+def draft_line_map_from_cli(args: Any) -> int:
+    """``hubs network draft-line-map``: a first line -> space, source table to correct by hand."""
+    from .bootstrap import draft_line_map
+
+    try:
+        _, _, lines_df, _ = _read_v11(args)
+    except RegistryError as exc:
+        _print_problems(exc.problems)
+        return 1
+    table = draft_line_map(lines_df)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out, index=False, encoding=CSV_ENCODING)
+    print(f"{len(table)} lines in {table.groupby(['space', 'source']).ngroups} packages written to {out}")
+    print(table.groupby(["space", "source", "system"]).size().rename("lines").to_string())
+    print("correct space / source / system / numbering per line, then: hubs network bootstrap --line-map ...")
+    return 0
+
+
+def bootstrap_from_cli(args: Any) -> int:
+    """``hubs network bootstrap``: write a registry from the national flat files."""
+    from datetime import date
+
+    from ..pipeline.settings import PipelineConfig
+    from .bootstrap import bootstrap_registry
+
+    registry = Path(args.registry)
+    try:
+        if registry.exists() and any(p.name != "bootstrap" for p in registry.iterdir()):
+            raise RegistryError(f"{registry} is not empty; the bootstrap writes a new registry and never overwrites one")
+        inputs, nodes_df, lines_df, read_excel_sheets = _read_v11(args)
+        if not inputs.has("demand"):
+            raise RegistryError(f"{args.input_dir}: the demand workbook (Nodes_w_results*.xlsx) is missing")
+        from ..pipeline.inputs import read_csv_auto
+
+        line_map, _ = read_csv_auto(Path(args.line_map), dtype=str, keep_default_na=False)
+        base = load_base(args.reference_dir)
+        report = RunReport()
+        reg, decisions = bootstrap_registry(
+            nodes_df, lines_df, read_excel_sheets(inputs.path("demand")), base, line_map, PipelineConfig(), report,
+            source_files=[inputs.path("nodeslines"), inputs.path("lines_mode"), inputs.path("demand")], date=date.today().isoformat(), root=registry,
+        )
+    except RegistryError as exc:
+        _print_problems(exc.problems)
+        return 1
+    write_registry(reg, registry)
+    decisions_path = registry / "bootstrap_decisions.csv"
+    decisions.to_csv(decisions_path, index=False, encoding=CSV_ENCODING)
+    print(f"registry written to {registry}: {len(reg.packages)} packages, {sum(len(p.lines) for p in reg.packages.values())} lines")
+    for key, pkg in sorted(reg.packages.items()):
+        print(f"  {key:36s} {len(pkg.lines):4d} lines {len(pkg.nodes):5d} nodes {len(pkg.node_demand):5d} demand rows")
+    print(f"{len(decisions)} decisions in {decisions_path}; {int((decisions['needs_planner'] == 'yes').sum())} need the planner")
+    print(decisions["kind"].value_counts().sort_index().to_string())
     return 0

@@ -131,7 +131,7 @@ def check_registry(reg: Registry, stations: pd.DataFrame, cfg: RegistryConfig, r
                 errors.append(f"{key}: line '{line_id}' has no nodes")
                 continue
             if rows["node"].nunique() < 2:
-                errors.append(f"{key}: line '{line_id}' has fewer than 2 nodes")
+                report.warn("registry", f"{key}: line '{line_id}' has fewer than 2 nodes")
             if rows["seq"].duplicated().any():
                 errors.append(f"{key}: line '{line_id}' repeats a seq value in line_nodes.csv")
             missing = sorted(set(rows["node"].astype(int)) - known_nodes)

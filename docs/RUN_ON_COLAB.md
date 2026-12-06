@@ -167,6 +167,13 @@ and verdict and the most important findings), which it also shows. Drive only sh
 source of the page: run step 9 to download it, or download it from the Drive folder, and open it
 in your browser.
 
+## 8. Optional fourth step: the hub layer for the חצב GIS platform
+
+`colab/hubs_hatzav_layer.ipynb` turns `hub_prioritization_results.xlsx` into the point
+shapefile that the חצב project asks for (27 fields, ITM, UTF-8). It runs on its own: it needs
+the workbook, and for the two authority fields a municipal boundaries layer, both in Drive.
+It does not clone the repository. `docs/HATZAV_LAYER.md` explains every field and setting.
+
 ## When something goes wrong
 
 - **`STOP: the inputs are not complete`** — the message lists the exact file or column.

@@ -528,7 +528,8 @@ HubPrioritizing/
 │   └── fixtures/real/           # place the real exports + golden workbook here (not committed)
 │
 ├── scripts/                     # compare_base_layer.py (H3 layer vs shapefile overlay), build_missing_map.py (map of the missing lines and hubs), export_shapefiles.py (a run's hubs and lines as shapefiles)
-└── docs/                        # full_documentation/, DEVIATIONS.md, H3_BASE_LAYER.md, DATA_CONFIGURATION.md, NETWORK_COMPARISON.md, EXPORT_SHAPEFILES.md, superpowers/ (design specs and plans)
+├── colab/                       # build_notebook.py writes the notebooks: hubs_run, hubs_line_status, hubs_missing_map, hubs_hatzav_layer (the hub layer for the חצב GIS platform)
+└── docs/                        # full_documentation/, DEVIATIONS.md, H3_BASE_LAYER.md, DATA_CONFIGURATION.md, NETWORK_COMPARISON.md, EXPORT_SHAPEFILES.md, HATZAV_LAYER.md, superpowers/ (design specs and plans)
 ```
 
 ### Module Responsibilities
@@ -1090,6 +1091,11 @@ The pipeline is a chain of pure DataFrame stages under `src/pipeline/`, each rec
 ## 19. Document Maintenance
 
 ### Version History
+- **v2.3** (2026-12-06): Hub layer for the חצב GIS platform
+  - `colab/hubs_hatzav_layer.ipynb` turns `hub_prioritization_results.xlsx` into the point shapefile of the חצב spec (מפרט שכבת מרכזי תחבורה משולבים, גירסה 1): ITM, UTF-8, 27 fields, no empty value; step by step, each step printing what it filled; self-contained (no clone of the repository)
+  - `OBJECTID` is a text key of the hub's H3 cells (number of cells, then the sorted 15-character cells), stable while the cells are; `District` from `data/reference/Districts.shp` (downloaded from GitHub when the notebook runs outside a checkout), `Authority` / `AuthorityC` from a municipal layer, `Address` by reverse geocoding with a cache file, `Comments` = `HubTypeHE`; the six fields the project has no data for are -1
+  - The cells live in `HATZAV_CELLS` of `colab/build_notebook.py`; `tests/unit/test_hatzav_notebook.py` runs them on a small workbook
+  - `docs/HATZAV_LAYER.md`: what the layer is and is not against the spec, field by field, the open questions on the spec, and how to run the notebook
 - **v2.2** (2026-11-04): Network comparison with מנהל התכנון
   - `hubs compare-network --run OUT --agency-gpkg MT_Network.gpkg` compares a finished run with the routes and hubs of מנהל התכנון in two steps (routes by geometry, hubs against all pre-filter groups) and writes `network_comparison.xlsx`, `.gpkg`, two Leaflet pages, `compare_config.json` and `compare_report.md` / `.json`
   - New package `src/compare/` (settings, agency, modes, offset, routes, hubs, export, maps, run) and `data/reference/agency_mode_map.csv`; thresholds are `CompareConfig` keys (`--config` / `--set`)
@@ -1184,6 +1190,7 @@ pytest                                    # unit + smoke tests
 - `data/reference/README.md`: reference layers and curated tables
 - `docs/H3_BASE_LAYER.md`: how the base layer is built, validated against the overlay, and shared
 - `docs/NETWORK_COMPARISON.md`: how to run and read the comparison with the network of מנהל התכנון
+- `docs/HATZAV_LAYER.md`: the hub layer for the חצב GIS platform (`colab/hubs_hatzav_layer.ipynb`)
 - `docs/DEVIATIONS.md`: flags and fixes
 
 ---
@@ -1198,6 +1205,6 @@ For questions about:
 
 ---
 
-**Last Updated**: 2026-11-04
-**Document Version**: 2.2
+**Last Updated**: 2026-12-06
+**Document Version**: 2.3
 **Status**: One-command pipeline on the H3 base layer, with network comparison against מנהל התכנון

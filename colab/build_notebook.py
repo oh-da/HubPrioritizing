@@ -659,7 +659,8 @@ UTF-8, field names of at most 10 characters, no empty field.
 
 Each step fills a few fields, prints what it did and shows a table, so you can stop and look.
 Nothing is recomputed: the fields are copied or derived from the workbook, from a municipal
-boundaries layer (`Authority`, `AuthorityC`) and from a reverse geocoder (`Address`).
+boundaries layer (`Authority`, `AuthorityC`), from the districts layer of the repository (`District`)
+and from a reverse geocoder (`Address`).
 
 | Step | Fields |
 |---|---|
@@ -669,7 +670,7 @@ boundaries layer (`Authority`, `AuthorityC`) and from a reverse geocoder (`Addre
 | 6 | `Authority`, `AuthorityC` |
 | 7 | `Address` |
 | 8 | `Train`, `LRT`, `BRT`, `Bus_Termin`, `Cable_car`, `Metro`, `Mix_using` |
-| 9 | fields with no source in the project, `Source`, `UpdateN`, `D_Update` |
+| 9 | `Comments` (the hub type), fields with no source in the project, `Source`, `UpdateN`, `D_Update` |
 | 10 | checks against the spec |
 | 11 | writes the shapefile, reads it back, zips it |
 | 12 | optional: the same table on schematic polygons (H3 cells) |
@@ -692,9 +693,12 @@ MUNI_NAME_FIELD = ""  #@param {type:"string"}
 MUNI_CODE_FIELD = ""  #@param {type:"string"}
 #@markdown A hub outside every polygon of that layer takes the nearest one within this distance (metres):
 MUNI_NEAREST_MAX_M = 250  #@param {type:"number"}
-#@markdown Optional districts layer for `District` (for example `data/reference/Districts.shp` of the repository, name field `MACHOZ`). Blank = `District` is the workbook column `area`:
-DISTRICTS_LAYER = ""  #@param {type:"string"}
+#@markdown The districts layer for `District` and its name field. The default is the layer of the repository (six districts); when it is not on this computer or in Drive, step 2 takes it from GitHub. A path of your own works like the paths above. Blank = `District` is the workbook column `area`:
+DISTRICTS_LAYER = "data/reference/Districts.shp"  #@param {type:"string"}
 DISTRICTS_NAME_FIELD = "MACHOZ"  #@param {type:"string"}
+#@markdown Repository and branch to take that layer from:
+REPO = "oh-da/HubPrioritizing"  #@param {type:"string"}
+BRANCH = "main"  #@param {type:"string"}
 #@markdown Where to write (blank = a folder named `hatzav` next to the workbook) and the file name of the layer:
 OUTPUT_FOLDER = ""  #@param {type:"string"}
 LAYER_NAME = "hubs_hatzav"  #@param {type:"string"}
@@ -725,14 +729,16 @@ UPDATER_TEXT = "נתיבי איילון, חטיבת תוכנית אב"  #@param 
 #@markdown `D_Update`: blank = the creation date stored inside the workbook; or type the month as `YYYY-MM`:
 DATA_MONTH = ""  #@param {type:"string"}
 D_UPDATE_FORMAT = "MMYYYY"  #@param ["MMYYYY", "MM.YYYY"]
-#@markdown `Comments`: blank = not in use; or the name of a workbook column to copy (for example `HubTypeHE`):
-COMMENTS_COLUMN = ""  #@param {type:"string"}
+#@markdown `Comments`: the workbook column to copy. The default is the hub type (ארצי / מטרופוליני / עירוני / Not Hub), which the spec has no field for. Blank = not in use:
+COMMENTS_COLUMN = "HubTypeHE"  #@param {type:"string"}
 #@markdown Value of a field the project has no data for (the spec asks for -1 where another party will fill the field):
 INT_NOT_AVAILABLE = -1  #@param {type:"integer"}
 TEXT_NOT_AVAILABLE = "-1"  #@param {type:"string"}
 
 #@markdown **Optional.** Also write the same table on schematic polygons built from the H3 cells of each hub (step 12):
-WRITE_H3_POLYGONS = False  #@param {type:"boolean"}""",
+WRITE_H3_POLYGONS = False  #@param {type:"boolean"}
+
+GITHUB_API = "https://api.github.com"  # where step 2 asks for the districts layer of the repository""",
     ),
     (
         "code",
@@ -777,20 +783,69 @@ def show(table, title=None):
         print(table.to_string())
 
 
+def github_file(path, token=""):
+    # one file of the repository, as bytes (GitHub contents API; a token is needed only for a private repository)
+    import urllib.parse, urllib.request
+    url = f"{GITHUB_API}/repos/{REPO}/contents/{urllib.parse.quote(path)}?ref={urllib.parse.quote(BRANCH)}"
+    headers = {"Accept": "application/vnd.github.raw", "User-Agent": "hubs-hatzav-layer-notebook"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as reply:
+        return reply.read()
+
+
+def districts_layer(typed, cache_dir):
+    # The layer where it was typed (Drive on Colab), else on this computer (a checkout of the repository),
+    # else the copy of the repository on GitHub, saved in the output folder.
+    import urllib.error
+    typed = str(typed).strip()
+    if not typed:
+        return "", ""
+    for path in (resolve(typed), os.path.expanduser(typed), os.path.join(cache_dir, os.path.basename(typed))):
+        if os.path.exists(path):
+            return path, "found"
+    if not (typed.startswith("data/reference/") and typed.lower().endswith(".shp")):  # only the repository's own layer is fetched
+        raise SystemExit(f"STOP: districts layer not found: {resolve(typed)}\nCheck DISTRICTS_LAYER in step 1.")
+    stem, token = typed[:-4], ""
+    os.makedirs(cache_dir, exist_ok=True)
+    for ext in (".shp", ".shx", ".dbf", ".prj", ".cpg"):
+        try:
+            try:
+                data = github_file(stem + ext, token)
+            except urllib.error.HTTPError as e:
+                if token or e.code not in (401, 403, 404) or ext != ".shp":
+                    raise
+                from getpass import getpass
+                print(f"{typed} is not on this computer and {REPO} did not give it. If the repository is private, paste a GitHub token with read access (or press Enter to stop):")
+                token = getpass("token: ").strip()
+                if not token:
+                    raise
+                data = github_file(stem + ext, token)
+        except Exception as e:
+            if ext == ".cpg":
+                continue  # optional part
+            raise SystemExit(f"STOP: districts layer not found at {resolve(typed)}, and {REPO} (branch {BRANCH}) did not give {stem + ext}: {type(e).__name__}: {e}\n"
+                             "Copy Districts.shp, .shx, .dbf, .prj and .cpg from data/reference of the repository next to the workbook and type that path in DISTRICTS_LAYER, "
+                             "or leave DISTRICTS_LAYER blank to fill District from the workbook column 'area'.")
+        with open(os.path.join(cache_dir, os.path.basename(stem + ext)), "wb") as f:
+            f.write(data)
+    return os.path.join(cache_dir, os.path.basename(typed)), f"downloaded from {REPO}, branch {BRANCH}"
+
+
 RESULTS_PATH = resolve(RESULTS_XLSX)
 MUNI_PATH = resolve(MUNI_LAYER)
-DISTRICTS_PATH = resolve(DISTRICTS_LAYER)
 OUTPUT_DIR = resolve(OUTPUT_FOLDER) or os.path.join(os.path.dirname(os.path.abspath(RESULTS_PATH)), "hatzav")
 
-for label, path in (("results workbook", RESULTS_PATH), ("municipal layer", MUNI_PATH), ("districts layer", DISTRICTS_PATH)):
+for label, path in (("results workbook", RESULTS_PATH), ("municipal layer", MUNI_PATH)):
     if path and not os.path.exists(path):
         raise SystemExit(f"STOP: {label} not found: {path}\nCheck the path in step 1.")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+DISTRICTS_PATH, districts_from = districts_layer(DISTRICTS_LAYER, os.path.join(OUTPUT_DIR, "reference"))
 
 RULES = {}  # field name -> how it was filled; written to the field report in step 11
 print("results workbook:", RESULTS_PATH)
 print("municipal layer :", MUNI_PATH or "(none: Authority and AuthorityC will not be filled)")
-print("districts layer :", DISTRICTS_PATH or "(none: District = the workbook column 'area')")
+print("districts layer :", f"{DISTRICTS_PATH} ({districts_from})" if DISTRICTS_PATH else "(none: District = the workbook column 'area')")
 print("output folder   :", OUTPUT_DIR)""",
     ),
     (
@@ -906,11 +961,11 @@ if DISTRICTS_PATH:
     hit = hit.drop_duplicates("row").set_index("row")
     out["District"] = hit[DISTRICTS_NAME_FIELD].astype(str).str.strip().reindex(hubs.index)
     RULES["District"] = f"district polygon that holds the point: field '{DISTRICTS_NAME_FIELD}' of {os.path.basename(DISTRICTS_PATH)}"
-    print(f"District from the districts layer; {int((hit['dist_m'] > 0).sum())} hub(s) outside every polygon took the nearest district.")
+    print(f"District from {os.path.basename(DISTRICTS_PATH)}; {int((hit['dist_m'] > 0).sum())} hub(s) outside every polygon took the nearest district.")
 else:
     out["District"] = hubs["area"].astype(str).str.strip()
     RULES["District"] = "workbook 'area' (same values as Metropolin: a metropolitan area or a district)"
-    print("District = the workbook column 'area'. It holds the same values as Metropolin (see the table).")
+    print("DISTRICTS_LAYER is blank: District = the workbook column 'area'. It holds the same values as Metropolin (see the table).")
 
 print("OBJECTID:", RULES["OBJECTID"])
 print("ID      :", RULES["ID"])
@@ -1100,7 +1155,7 @@ if "Funicular Lines" in hubs.columns and (hubs["Funicular Lines"].fillna(0) > 0)
     ),
     (
         "code",
-        r"""#@title 9. Fields with no source in the project, and the constants Source, UpdateN, D_Update
+        r"""#@title 9. Comments, the fields with no source in the project, and the constants Source, UpdateN, D_Update
 import datetime
 
 import openpyxl
@@ -1142,6 +1197,7 @@ RULES["D_Update"] = f"{D_UPDATE_FORMAT}, from the {month_from} ({month:%Y-%m-%d}
 print(f"D_Update = {out['D_Update'].iloc[0]}  ({month_from}: {month:%Y-%m-%d})")
 print(f"Source   = {SOURCE_TEXT}")
 print(f"UpdateN  = {UPDATER_TEXT}")
+print("Comments =", f"workbook column '{COMMENTS_COLUMN.strip()}': {out['Comments'].value_counts().to_dict()}" if COMMENTS_COLUMN.strip() else "not in use")
 print(f"Not in the project ({INT_NOT_AVAILABLE} / {TEXT_NOT_AVAILABLE!r}): Bus_statio, Park&Ride, Bike_acsse, Status, Planner, Plan" + ("" if COMMENTS_COLUMN.strip() else ", Comments"))""",
     ),
     (

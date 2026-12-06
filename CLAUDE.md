@@ -1093,7 +1093,7 @@ The pipeline is a chain of pure DataFrame stages under `src/pipeline/`, each rec
 ### Version History
 - **v2.3** (2026-12-06): Hub layer for the חצב GIS platform
   - `colab/hubs_hatzav_layer.ipynb` turns `hub_prioritization_results.xlsx` into the point shapefile of the חצב spec (מפרט שכבת מרכזי תחבורה משולבים, גירסה 1): ITM, UTF-8, 27 fields, no empty value; step by step, each step printing what it filled; self-contained (no clone of the repository)
-  - `OBJECTID` is a text key of the hub's H3 cells (number of cells, then the sorted 15-character cells), stable while the cells are; `Authority` / `AuthorityC` from a municipal layer, `Address` by reverse geocoding with a cache file; the seven fields the project has no data for are -1
+  - `OBJECTID` is a text key of the hub's H3 cells (number of cells, then the sorted 15-character cells), stable while the cells are; `District` from `data/reference/Districts.shp` (downloaded from GitHub when the notebook runs outside a checkout), `Authority` / `AuthorityC` from a municipal layer, `Address` by reverse geocoding with a cache file, `Comments` = `HubTypeHE`; the six fields the project has no data for are -1
   - The cells live in `HATZAV_CELLS` of `colab/build_notebook.py`; `tests/unit/test_hatzav_notebook.py` runs them on a small workbook
   - `docs/HATZAV_LAYER.md`: what the layer is and is not against the spec, field by field, the open questions on the spec, and how to run the notebook
 - **v2.2** (2026-11-04): Network comparison with מנהל התכנון

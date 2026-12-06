@@ -8,7 +8,7 @@ builds the shapefile. The numbers below come from a run on the V1.1 exports of t
 ## It looks like a renaming job. It is not.
 
 The spec lists 27 fields and the results workbook has 70 columns, so the request reads as a
-mapping table: rename, reproject, export. The mapping does work for the fields: 20 of the 27
+mapping table: rename, reproject, export. The mapping does work for the fields: 21 of the 27
 can be filled, 13 of them from the workbook alone. What does not map is the object. A row of
 the spec is the surveyed boundary of a facility that משרד התחבורה recognises as a מתח"מ, with
 what exists on the ground. A row of ours is a point where the 2050 network of the transport
@@ -21,13 +21,13 @@ The sections alternate between the two sides of that statement: the fields, and 
 
 | How the field is filled | Fields | Count |
 |---|---|---|
-| Copied from the workbook | `Name`, `District`, `Metropolin` | 3 |
+| Copied from the workbook | `Name`, `Metropolin`, `Comments` (the hub type) | 3 |
 | Derived from the workbook | `OBJECTID`, `X`, `Y`, `Train`, `LRT`, `BRT`, `Bus_Termin`, `Cable_car`, `Metro`, `Mix_using` | 10 |
-| From another layer or service | `Authority`, `AuthorityC` (municipal layer), `Address` (reverse geocoding) | 3 |
+| From another layer or service | `District` (districts layer), `Authority`, `AuthorityC` (municipal layer), `Address` (reverse geocoding) | 4 |
 | Constant or generated | `ID`, `Source`, `UpdateN`, `D_Update` | 4 |
-| No source in the project | `Bus_statio`, `Park&Ride`, `Bike_acsse`, `Status`, `Planner`, `Plan`, `Comments` | 7 |
+| No source in the project | `Bus_statio`, `Park&Ride`, `Bike_acsse`, `Status`, `Planner`, `Plan` | 6 |
 
-`Shape` is the geometry itself, not a field of the table. The seven fields without a source
+`Shape` is the geometry itself, not a field of the table. The six fields without a source
 are delivered as -1, the value the spec reserves for a field that another party will fill
 (section 1.2 ז). The full field-by-field table is at the end of this document.
 
@@ -108,16 +108,18 @@ polygon to a point, and say what they are.
 
 ## What do District, Metropolin, Authority and Address hold?
 
-**`District` and `Metropolin` are the same column twice.** In the workbook `area` and `Metro`
-are identical: a metropolitan area where the hub is inside one (תל אביב, חיפה, ירושלים, באר שבע)
-and a district name where it is not (מחוז דרום, צפון). As a district name it is wrong for most
-rows: of the 114 hubs whose `area` is תל אביב, 84 lie in מחוז המרכז, 28 in מחוז תל אביב and 2 in
-מחוז הדרום; 4 of the 19 hubs of חיפה lie in מחוז הצפון; the 3 of באר שבע lie in מחוז הדרום. In all,
-`area` is not the hub's district for 93 of the 165. Setting `DISTRICTS_LAYER` to
-`data/reference/Districts.shp` fills `District` from the six district polygons instead. The
-spec asks for the districts of משרד התחבורה; if their division differs from these six, the
-field needs their layer. In `Metropolin`, 13 hubs outside the four metropolitan areas carry a
-district name; the spec lists only the four.
+**`District`** is the district polygon that holds the point, from `data/reference/Districts.shp`
+(six districts: דרום, חיפה, ירושלים, מרכז, צפון, ת"א). It is not taken from the workbook, because
+there `area` and `Metro` are one column twice: a metropolitan area where the hub is inside
+one and a district name where it is not. As a district that is wrong for 93 of the 165 hubs:
+of the 114 whose `area` is תל אביב, 84 lie in מחוז המרכז, 28 in מחוז ת"א and 2 in מחוז הדרום; 4 of
+the 19 of חיפה lie in מחוז הצפון; the 3 of באר שבע lie in מחוז הדרום. The spec asks for the
+districts of משרד התחבורה. If their division differs from these six, the field needs their
+layer: type its path in `DISTRICTS_LAYER`.
+
+**`Metropolin`** is the workbook column `Metro`. For 13 hubs outside the four metropolitan
+areas it holds a district name (מחוז דרום, צפון); the spec lists only the four and gives no
+value for a hub outside them.
 
 **`Authority` and `AuthorityC`** come from the municipal polygon that holds the point, which is
 what the spec itself suggests. The notebook prints the fields of the layer and the two it
@@ -163,30 +165,30 @@ when the model renumbers a node.
 
 ## What goes into a field we cannot fill?
 
--1, in all seven. The spec gives two values for a missing datum: 0 for a quantity without
+-1, in all six. The spec gives two values for a missing datum: 0 for a quantity without
 data, and -1 for a field that will be filled automatically or by someone else. For a 0 / 1
 field, 0 would state "no bus stops", "no park and ride", which is false or unknown; -1 says
-"not surveyed by us". The text fields (`Planner`, `Plan`, `Comments`) get the text "-1" for the
-same reason; the spec has no rule for text, so this is a question for them.
+"not surveyed by us". The text fields (`Planner`, `Plan`) get the text "-1" for the same
+reason; the spec has no rule for text, so this is a question for them.
 
 `Status` deserves a sentence. The workbook counts the lines of each hub by planning status,
 but the status of a line is not the status of the hub compound (קיים, תכנון ראשוני, אסטרטגי,
 בביצוע), so it is not translated.
 
-`Comments` is free. `COMMENTS_COLUMN = "HubTypeHE"` would put the tier there (ארצי, מטרופוליני,
-עירוני), the one result of the project that the spec has no field for.
+`Comments` is the one free field, and it carries the hub type (`HubTypeHE`: ארצי, מטרופוליני,
+עירוני, or `Not Hub`), the main result of the project that the spec has no field for.
 
 ## Which rows do we deliver, and how often?
 
 **The 27 "Not Hub" rows.** The workbook has 165 rows: 15 ארצי, 84 מטרופוליני, 39 עירוני and 27
 that passed the eligibility filter but have fewer than 3 lines and are typed `Not Hub`. The
 notebook keeps all 165 by default, because the request was to base the layer on the workbook.
-Since the layer has no type field, the recipient cannot tell those 27 apart;
+The recipient can tell those 27 apart only by reading `Comments`, where they say `Not Hub`;
 `INCLUDE_NOT_HUB = False` delivers 138.
 
-**Scores and ranks are not in the layer.** The spec has no field for the tier, the score or
-the rank, so the prioritisation itself is not delivered. If that is the intent, nothing to do;
-if not, it needs fields of its own.
+**Scores and ranks are not in the layer.** The tier travels in `Comments`; the spec has no
+field for the score or the rank, so the prioritisation itself is not delivered. If that is
+the intent, nothing to do; if not, it needs fields of its own.
 
 **Updates.** The spec expects a new version every six months, with the changes described. Our
 layer changes when the model network or the forecasts change. `D_Update` is the month in
@@ -212,19 +214,20 @@ These are questions to send back, each with what the notebook does meanwhile.
 | `Bus_Termin` and `Bus_statio` have no field sheet | flag as above; -1 |
 | No rule for an empty text field | the text "-1" |
 | `Metropolin` lists four metropolitan areas and no value for a hub outside them | the workbook value (a district name) |
+| `District` is by the districts of משרד התחבורה; no layer or list of them is given | the six districts of `Districts.shp` |
 
 ## Decisions that are yours
 
-The notebook follows your mapping, with `OBJECTID` as the H3 key you proposed. Each of these
-is one setting in step 1:
+The notebook follows your mapping, with `OBJECTID` as the H3 key, `District` from the districts
+layer and the hub type in `Comments`. Each of these is one setting in step 1:
 
 | Decision | Default | Alternative, and when |
 |---|---|---|
 | "Not Hub" rows | kept (165 rows) | `INCLUDE_NOT_HUB = False` if the layer should hold only typed hubs |
-| `District` | workbook `area` | `DISTRICTS_LAYER` = the districts shapefile; recommended, `area` is not the district of 93 of the 165 hubs |
+| `District` | the six districts of `data/reference/Districts.shp` | `DISTRICTS_LAYER` = a layer of the districts of משרד התחבורה, if חצב supplies one; blank = workbook `area` (not the district of 93 of the 165 hubs) |
 | `Mix_using` | `Num_Modes` ≥ 2 | `MIX_RULE = "flags"` for consistency with the flags of the layer |
 | `Bus_Termin` | class ≥ 1 | `BUS_TERMINAL_MIN_CLASS = 2` to leave out night parking lots |
-| `Comments` | not in use | `COMMENTS_COLUMN = "HubTypeHE"` to deliver the tier |
+| `Comments` | the hub type (`HubTypeHE`) | `COMMENTS_COLUMN` = another workbook column; blank = not in use (-1) |
 | `ID` | running number | `ID_FROM = "group"` if a join back to the workbook of the same run is wanted |
 | Polygons | not written | `WRITE_H3_POLYGONS = True` only if חצב asks for a placeholder polygon |
 
@@ -234,7 +237,10 @@ Open `colab/hubs_hatzav_layer.ipynb` in Colab (or in Jupyter on your computer; t
 are ordinary paths and step 2 skips Google Drive). It needs no clone of the repository.
 
 1. Step 1: the path of `hub_prioritization_results.xlsx`, the path of the municipal layer
-   (`is_muni`; blank leaves `Authority` and `AuthorityC` as -1), and the choices above.
+   (`is_muni`; blank leaves `Authority` and `AuthorityC` as -1), and the choices above. The
+   districts layer needs nothing from you: step 2 uses `data/reference/Districts.shp` when the
+   notebook runs inside a checkout of the repository and otherwise downloads it from GitHub
+   (`REPO`, `BRANCH`) into `reference/` of the output folder, once.
 2. Run the steps in order. Each prints what it filled and shows a table. A step that cannot
    continue stops with a line that starts with `STOP:` and says what to fix.
 3. Step 6 prints the fields of the municipal layer and the two it chose. If the choice is
@@ -254,6 +260,7 @@ Output, in a folder named `hatzav` next to the workbook:
 | `hubs_hatzav_fields.csv` | per field: Hebrew alias, type, how it was filled, rows with -1, an example |
 | `hubs_hatzav_shp.zip` | the five shapefile parts and the field table |
 | `geocode_cache.csv` | the geocoded addresses by "lat,lon" |
+| `reference/Districts.*` | the districts layer, when it was downloaded |
 | `hubs_hatzav_h3poly.shp`, `_shp.zip` | only with `WRITE_H3_POLYGONS` |
 
 The cells are generated from `HATZAV_CELLS` in `colab/build_notebook.py`; edit them there and
@@ -273,7 +280,7 @@ in the same format).
 | `Shape` | Polygon | Point | hub centre | no compound boundary exists in the project |
 | `ID` | Integer | Integer | 1..N in group order | not stable between deliveries |
 | `Name` | Text | Text | `HubNameHE` | our name, not one given by משרד התחבורה |
-| `District` | Text | Text | `area`, or the district polygon | `area` is a metropolitan area for most rows |
+| `District` | Text | Text | district polygon that holds the point (`Districts.shp`) | six districts; may differ from the districts of משרד התחבורה |
 | `Metropolin` | Text | Text | `Metro` | a district name for 13 hubs outside the four metropolitan areas |
 | `Authority` | Text | Text | municipal polygon that holds the point | one authority per hub |
 | `AuthorityC` | Text / Integer | Text | same polygon, code field | which code (למ"ס or משרד הפנים) depends on the layer |
@@ -292,7 +299,7 @@ in the same format).
 | `Status` | Integer 1-4 | -1 | none | line status is not hub status |
 | `Planner` | Text, not null | "-1" | none | |
 | `Plan` | Text, not null | "-1" | none | |
-| `Comments` | Text | "-1" | none, or a workbook column | |
+| `Comments` | Text | Text | `HubTypeHE` | the hub type, including `Not Hub` |
 | `Source` | Text | Text | "נתיבי איילון, חטיבת תוכנית אב" | |
 | `UpdateN` | Text | Text | "נתיבי איילון, חטיבת תוכנית אב" | the list of the spec names it in Hebrew |
 | `D_Update` | MMYYYY | Text `MMYYYY` | creation date stored in the workbook | date of the run, not of the data |
@@ -317,12 +324,14 @@ A starting point for the reply; the facts are those of the sections above.
 > המודל של המוקד, ודיוקה הוא דיוק רשת המודל (עשרות מטרים). השדות X ו-Y הם קואורדינטות הנקודה הזו.
 >
 > **שדות שמולאו.** Name, District, Metropolin, Authority, AuthorityC, X, Y, Address, Train, LRT, BRT,
-> Bus_Termin, Cable_car, Metro, Mix_using, Source, UpdateN, D_Update. שדות קיום האמצעים מתארים את
+> Bus_Termin, Cable_car, Metro, Mix_using, Comments, Source, UpdateN, D_Update. שדות קיום האמצעים מתארים את
 > רשת 2050 ולא את המצב הקיים: ערך 1 פירושו שהאמצעי מתוכנן במוקד. Bus_Termin מציין מסוף מתוך
-> אסטרטגיית המסופים במרחק של עד 200 מ' מהמוקד. Authority ו-AuthorityC נקבעו לפי שכבת הגבולות
-> המוניציפליים, ו-Address בקידוד גיאוגרפי הפוך של הנקודה.
+> אסטרטגיית המסופים במרחק של עד 200 מ' מהמוקד. District נקבע לפי שכבת ששת המחוזות (דרום, חיפה,
+> ירושלים, מרכז, צפון, תל אביב), Authority ו-AuthorityC לפי שכבת הגבולות המוניציפליים, ו-Address
+> בקידוד גיאוגרפי הפוך של הנקודה. מאחר שבמפרט אין שדה לסוג המתח"מ, רשמנו בשדה Comments את הסיווג
+> שנקבע בפרויקט: ארצי, מטרופוליני, עירוני, או Not Hub למוקד שלא סווג כמתח"מ.
 >
-> **שדות שלא מולאו.** Bus_statio, Park&Ride, Bike_acsse, Status, Planner, Plan ו-Comments אינם חלק
+> **שדות שלא מולאו.** Bus_statio, Park&Ride, Bike_acsse, Status, Planner ו-Plan אינם חלק
 > מהפרויקט. בהתאם לסעיף 1.2 ז' במפרט הם סומנו בערך 1- כדי שימולאו על ידי גורם אחר.
 >
 > **מזהה.** מספרי המוקדים בפרויקט משתנים בין הרצה להרצה, ולכן השדה OBJECTID מכיל מפתח טקסטואלי
@@ -336,7 +345,8 @@ A starting point for the reply; the facts are those of the sections above.
 > 2. תבנית D_Update: MMYYYY או MM.YYYY. מסרנו MMYYYY כטקסט.
 > 3. Mix_using: עירוב שימושים או עירוב אמצעים. מילאנו לפי עירוב אמצעים.
 > 4. איזה ערך יש לתת בשדה טקסט שאין לו נתון, ובשדה Metropolin למוקד שמחוץ לארבעת המטרופולינים.
-> 5. האם District הוא לפי מחוזות משרד התחבורה, ואם כן נבקש את שכבת המחוזות.
+> 5. האם חלוקת המחוזות של משרד התחבורה שונה מששת המחוזות שלפיהם מילאנו את District. אם כן, נבקש את
+>    שכבת המחוזות.
 > 6. השם Park&Ride כולל את התו &, שתוכנות GIS מחליפות בעת ייבוא.
 >
 > **עדכונים.** השכבה תתעדכן כאשר רשת המודל או התחזיות יתעדכנו. עם כל גרסה נעביר את קובץ השכבה ואת

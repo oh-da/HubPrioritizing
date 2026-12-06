@@ -23,6 +23,7 @@ from shapely.geometry import box
 
 REPO = Path(__file__).resolve().parents[2]
 BUILDER = REPO / "colab" / "build_notebook.py"
+DISTRICTS = REPO / "data" / "reference" / "Districts.shp"  # the default districts layer of the notebook
 
 CELL_A, CELL_B, CELL_C = "8a2db04d6017fff", "8a2db04d6087fff", "8a2db04d60cffff"
 SPEC_FIELDS = [
@@ -123,8 +124,9 @@ def run_notebook(cells, **settings) -> dict:
 def test_default_layer_follows_the_spec(cells, workbook, muni_layer, geocoder, tmp_path):
     url, calls = geocoder
     out_dir = tmp_path / "out"
-    run_notebook(cells, RESULTS_XLSX=str(workbook), MUNI_LAYER=str(muni_layer), OUTPUT_FOLDER=str(out_dir),
-                 GEOCODER_URL=url, GEOCODER_PAUSE_S=0, DATA_MONTH="2026-11")
+    namespace = run_notebook(cells, RESULTS_XLSX=str(workbook), MUNI_LAYER=str(muni_layer), OUTPUT_FOLDER=str(out_dir),
+                             DISTRICTS_LAYER=str(DISTRICTS), GEOCODER_URL=url, GEOCODER_PAUSE_S=0, DATA_MONTH="2026-11")
+    assert namespace["districts_from"] == "found"
 
     layer = gpd.read_file(out_dir / "hubs_hatzav.shp")
     assert [c for c in layer.columns if c != "geometry"] == SPEC_FIELDS
@@ -142,7 +144,9 @@ def test_default_layer_follows_the_spec(cells, workbook, muni_layer, geocoder, t
     centre = by_name.loc["תחנת רכבת מרכז"]
     assert centre["X"] == pytest.approx(centre.geometry.x, abs=0.01) and 170_000 < centre["X"] < 190_000
     assert centre["Y"] == pytest.approx(centre.geometry.y, abs=0.01) and 650_000 < centre["Y"] < 680_000
-    assert (centre["District"], centre["Metropolin"]) == ("תל אביב", "תל אביב")
+    assert (centre["District"], centre["Metropolin"]) == ('מחוז ת"א', "תל אביב")
+    assert (by_name.at["קרית הממשלה", "District"], by_name.at["קרית הממשלה", "Metropolin"]) == ("מחוז חיפה", "חיפה")
+    assert by_name.at["תחנת רכבת צפון", "District"] == "מחוז צפון"  # Metropolin says חיפה
     assert (centre["Authority"], centre["AuthorityC"]) == ("תל אביב-יפו", "5000")
     assert by_name.at["צומת הדרום", "Authority"] == "רמת גן"
     assert by_name.at["תחנת רכבת צפון", "Authority"] == "-1"  # no polygon within 250 m
@@ -155,8 +159,9 @@ def test_default_layer_follows_the_spec(cells, workbook, muni_layer, geocoder, t
 
     for field in ("Bus_statio", "Park&Ride", "Bike_acsse", "Status"):
         assert (layer[field] == -1).all()
-    for field in ("Planner", "Plan", "Comments"):
+    for field in ("Planner", "Plan"):
         assert (layer[field] == "-1").all()
+    assert list(layer["Comments"]) == ["עירוני", "מטרופוליני", "Not Hub", "ארצי"]  # the hub type
     assert (layer["Source"] == "נתיבי איילון, חטיבת תוכנית אב").all() and (layer["UpdateN"] == layer["Source"]).all()
     assert (layer["D_Update"] == "112026").all()
 
@@ -176,7 +181,8 @@ def test_default_layer_follows_the_spec(cells, workbook, muni_layer, geocoder, t
 
 def test_second_run_asks_only_for_missing_addresses(cells, workbook, geocoder, tmp_path):
     url, calls = geocoder
-    settings = dict(RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODER_URL=url, GEOCODER_PAUSE_S=0)
+    settings = dict(RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), DISTRICTS_LAYER=str(DISTRICTS),
+                    GEOCODER_URL=url, GEOCODER_PAUSE_S=0)
     run_notebook(cells, **settings)
     assert len(calls) == 4
     run_notebook(cells, **settings)
@@ -191,7 +197,7 @@ def test_alternative_settings(cells, workbook, tmp_path):
     run_notebook(cells, RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(out_dir), GEOCODE=False,
                  DISTRICTS_LAYER=str(tmp_path / "Districts.shp"), INCLUDE_NOT_HUB=False, OBJECTID_FROM="sequence",
                  ID_FROM="group", MIX_RULE="flags", BUS_TERMINAL_MIN_CLASS=2, D_UPDATE_FORMAT="MM.YYYY",
-                 DATA_MONTH="2026-03", COMMENTS_COLUMN="HubTypeHE", LAYER_NAME="hubs_alt", WRITE_H3_POLYGONS=True)
+                 DATA_MONTH="2026-03", COMMENTS_COLUMN="", LAYER_NAME="hubs_alt", WRITE_H3_POLYGONS=True)
 
     layer = gpd.read_file(out_dir / "hubs_alt.shp").set_index("Name")
     assert len(layer) == 3 and "קרית הממשלה" not in layer.index  # the Not Hub row is dropped
@@ -201,7 +207,7 @@ def test_alternative_settings(cells, workbook, tmp_path):
     assert layer.at["תחנת רכבת צפון", "Mix_using"] == 0  # one flag only (Train)
     assert layer.at["תחנת רכבת מרכז", "Mix_using"] == 1
     assert (layer["D_Update"] == "03.2026").all()
-    assert layer.at["תחנת רכבת מרכז", "Comments"] == "ארצי"
+    assert (layer["Comments"] == "-1").all()  # Comments not in use
     assert (layer["Authority"] == "-1").all()
     assert layer.at["צומת הדרום", "Address"] == "צומת הדרום"
 
@@ -211,8 +217,76 @@ def test_alternative_settings(cells, workbook, tmp_path):
     assert 10_000 < polygons.area.min() and polygons.area.max() < 50_000
 
 
+def test_blank_districts_layer_falls_back_to_the_area_column(cells, workbook, tmp_path):
+    run_notebook(cells, RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False, DISTRICTS_LAYER="")
+    layer = gpd.read_file(tmp_path / "out" / "hubs_hatzav.shp")
+    assert (layer["District"] == layer["Metropolin"]).all() and set(layer["District"]) == {"תל אביב", "חיפה"}
+
+
+@pytest.fixture
+def github(monkeypatch):
+    """A local stand-in for the GitHub contents API that serves the files of this checkout."""
+    state = {"requests": [], "private": False}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            url = urlparse(self.path)
+            prefix = "/repos/oh-da/HubPrioritizing/contents/"
+            token = self.headers.get("Authorization")
+            state["requests"].append((url.path, parse_qs(url.query).get("ref"), self.headers.get("Accept"), token))
+            path = REPO / url.path[len(prefix):] if url.path.startswith(prefix) else None
+            if path is None or not path.is_file() or (state["private"] and token != "Bearer secret"):
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(path.read_bytes())
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    state["url"] = f"http://127.0.0.1:{server.server_port}"
+    yield state
+    server.shutdown()
+
+
+@pytest.mark.parametrize("private", [False, True])
+def test_default_districts_layer_is_taken_from_github_when_not_on_disk(cells, workbook, github, tmp_path, monkeypatch, private):
+    github["private"] = private
+    monkeypatch.chdir(tmp_path)  # not a checkout: data/reference/Districts.shp is not here
+    monkeypatch.setattr("getpass.getpass", lambda prompt="": "secret")
+    out_dir = tmp_path / "out"
+    settings = dict(RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(out_dir), GEOCODE=False, GITHUB_API=github["url"])
+    namespace = run_notebook(cells, **settings)
+
+    assert namespace["districts_from"] == "downloaded from oh-da/HubPrioritizing, branch main"
+    assert (out_dir / "reference" / "Districts.shp").read_bytes() == DISTRICTS.read_bytes()
+    assert all(ref == ["main"] and accept == "application/vnd.github.raw" for _, ref, accept, _ in github["requests"])
+    layer = gpd.read_file(out_dir / "hubs_hatzav.shp").set_index("Name")
+    assert layer.at["תחנת רכבת מרכז", "District"] == 'מחוז ת"א'
+
+    asked = len(github["requests"])
+    assert run_notebook(cells, **settings)["districts_from"] == "found"  # the saved copy is used
+    assert len(github["requests"]) == asked
+
+
+def test_stops_when_the_districts_layer_cannot_be_had(cells, workbook, github, tmp_path, monkeypatch):
+    github["private"] = True
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("getpass.getpass", lambda prompt="": "")  # no token given
+    with pytest.raises(SystemExit, match="leave DISTRICTS_LAYER blank"):
+        run_notebook(cells, RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False, GITHUB_API=github["url"])
+    with pytest.raises(SystemExit, match="districts layer not found"):
+        run_notebook(cells, RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False, DISTRICTS_LAYER="my/Districts.shp")
+
+
 def test_h3_key_decodes_back_to_the_cells(cells, workbook, tmp_path):
-    namespace = run_notebook(cells, RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False)
+    namespace = run_notebook(cells, RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False, DISTRICTS_LAYER="")
     key, decode = namespace["h3_key"], namespace["h3_key_cells"]
     twelve = [f"8a2db04d6{n:03x}fff" for n in range(12)]
     assert key(twelve).startswith("128a2db04d6000fff") and decode(key(twelve)) == twelve
@@ -225,7 +299,7 @@ def test_stops_on_a_workbook_that_is_not_a_results_file(cells, tmp_path):
     path = tmp_path / "other.xlsx"
     pd.DataFrame({"group": [1], "x": [34.8], "y": [32.0]}).to_excel(path, index=False)
     with pytest.raises(SystemExit, match="no column"):
-        run_notebook(cells, RESULTS_XLSX=str(path), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False)
+        run_notebook(cells, RESULTS_XLSX=str(path), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False, DISTRICTS_LAYER="")
 
 
 def test_notebook_file_is_in_step_with_the_builder(cells):

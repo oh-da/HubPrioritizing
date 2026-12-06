@@ -63,9 +63,9 @@ def synthetic_taz() -> gpd.GeoDataFrame:
 def real_fixtures_dir() -> Path:
     """Directory holding the user's real sample inputs and the golden workbook.
 
-    Tests that need it call ``pytest.skip`` when it is absent so the unit suite
-    stays runnable on a clean checkout.
+    Skips when the directory is absent or holds no file besides ``.gitkeep``, so the
+    unit suite stays runnable on a checkout without the samples.
     """
-    if not REAL_FIXTURES_DIR.exists():
+    if not REAL_FIXTURES_DIR.exists() or not any(p.is_file() and not p.name.startswith(".") for p in REAL_FIXTURES_DIR.iterdir()):
         pytest.skip(f"real fixtures not present at {REAL_FIXTURES_DIR}")
     return REAL_FIXTURES_DIR

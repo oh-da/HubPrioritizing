@@ -221,9 +221,16 @@ def test_read_shapefile_ignores_wrong_cpg_hint(tmp_path):
 
 # ---------------------------------------------------------------------------- real samples
 def test_real_samples_discover_and_validate(real_fixtures_dir):
+    """Holds for whichever export set is in the folder: the three required exports alone
+    (the committed V1.1 set) or with the optional tables (names, status, corrections, routes)."""
     inputs = discover_inputs(real_fixtures_dir, REFERENCE_DIR)
-    for key in ("nodeslines", "lines_mode", "demand", "line_names", "line_status", "line_corrections", "routes"):
+    for key in ("nodeslines", "lines_mode", "demand"):
         assert inputs.has(key), key
+    # no export in the folder goes unrecognised: each file is chosen for an input, or set aside as an older version of one
+    recognised = {f.path.name for f in inputs.files.values()} | {p.name for f in inputs.files.values() for p in f.ignored}
+    unrecognised = sorted(p.name for p in real_fixtures_dir.iterdir()
+                          if p.is_file() and not p.name.startswith((".", "golden")) and p.name not in recognised)
+    assert not unrecognised, f"files in {real_fixtures_dir} that no input pattern matches: {unrecognised}"
     problems = validate_inputs(inputs)
     assert all(("bus_terminals" in p) or ("taz" in p) for p in problems), problems
     df, enc = read_csv_auto(inputs.path("lines_mode"), hebrew_columns=["Line_Name"])

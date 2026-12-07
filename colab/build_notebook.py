@@ -783,6 +783,66 @@ def show(table, title=None):
         print(table.to_string())
 
 
+def code_page(name):
+    # the code page a .cpg file names ("UTF-8", "CP1255", "1255", "ANSI 1255") as Python calls it; "" when unknown
+    import codecs
+    s = str(name).strip().lower()
+    compact = "".join(ch for ch in s.replace("windows", "cp").replace("ansi", "cp") if ch.isalnum())
+    for candidate in (s, compact, "cp" + compact):
+        try:
+            return codecs.lookup(candidate).name
+        except LookupError:
+            pass
+    return ""
+
+
+def read_layer(path):
+    # A shapefile keeps its text as bytes and names their code page in a .cpg file. When that file is missing or
+    # wrong, the bytes are read as Latin-1 and Hebrew comes out as "×□×□" (UTF-8 bytes) or "àáâ" (Windows-1255
+    # bytes). So the bytes are taken as they are and decoded here: as UTF-8 when they are valid UTF-8, else with
+    # the code page of the .cpg, else as Windows-1255. The other formats (.gpkg, .geojson) are UTF-8 by definition.
+    import zipfile
+    import pyogrio
+    if pyogrio.read_info(path)["driver"] != "ESRI Shapefile":
+        return gpd.read_file(path, engine="pyogrio")
+    layer = gpd.read_file(path, engine="pyogrio", encoding="latin1")
+    text = [c for c in layer.columns if c != layer.geometry.name
+            and (pd.api.types.is_string_dtype(layer[c]) or pd.api.types.is_object_dtype(layer[c]))]
+
+    cpg, sidecar = "", os.path.splitext(path)[0] + ".cpg"
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            for member in z.namelist():
+                if member.lower().endswith(".cpg"):
+                    cpg = z.read(member).decode("ascii", "ignore").strip()
+    elif os.path.exists(sidecar):
+        cpg = open(sidecar, encoding="ascii", errors="ignore").read().strip()
+
+    def decode(value, page):
+        return value.encode("latin1").decode(page) if isinstance(value, str) else value
+
+    name, said = os.path.basename(path), f"the .cpg says {cpg}" if cpg else "no .cpg file"
+    for page in dict.fromkeys(["utf-8", code_page(cpg), "cp1255"]):
+        if not page:
+            continue
+        try:
+            decoded = {c: layer[c].map(lambda v: decode(v, page)) for c in text}
+        except (UnicodeDecodeError, UnicodeEncodeError):
+            continue
+        for c in text:
+            layer[c] = decoded[c]
+        names = {}
+        for c in layer.columns:
+            try:
+                names[c] = decode(c, page)
+            except (UnicodeDecodeError, UnicodeEncodeError):
+                names[c] = c
+        print(f"{name}: text read as {page} ({said})")
+        return layer.rename(columns=names)
+    print(f"WARNING: {name}: the text is neither UTF-8 nor Windows-1255 ({said}); it is left as read and may be unreadable.")
+    return layer
+
+
 def github_file(path, token=""):
     # one file of the repository, as bytes (GitHub contents API; a token is needed only for a private repository)
     import urllib.parse, urllib.request
@@ -953,7 +1013,7 @@ out["Metropolin"] = hubs["Metro"].astype(str).str.strip()
 RULES["Metropolin"] = "workbook 'Metro' (the metropolitan area; outside the metropolitan areas it is a district name)"
 
 if DISTRICTS_PATH:
-    districts = gpd.read_file(DISTRICTS_PATH).to_crs("EPSG:2039")
+    districts = read_layer(DISTRICTS_PATH).to_crs("EPSG:2039")
     if DISTRICTS_NAME_FIELD not in districts.columns:
         raise SystemExit(f"STOP: the districts layer has no field '{DISTRICTS_NAME_FIELD}'. Its fields: {list(districts.columns)}")
     pts = gpd.GeoDataFrame({"row": hubs.index}, geometry=points.values, crs="EPSG:2039")
@@ -1006,7 +1066,7 @@ if not MUNI_PATH:
     RULES["Authority"] = RULES["AuthorityC"] = "not filled: no municipal layer was given"
     print("No municipal layer: Authority and AuthorityC =", repr(TEXT_NOT_AVAILABLE))
 else:
-    muni = gpd.read_file(MUNI_PATH)
+    muni = read_layer(MUNI_PATH)
     if muni.crs is None:
         raise SystemExit("STOP: the municipal layer has no coordinate system (.prj). Define it in GIS and run again.")
     attrs = [c for c in muni.columns if c != "geometry"]

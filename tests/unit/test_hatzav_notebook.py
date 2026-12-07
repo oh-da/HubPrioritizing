@@ -223,6 +223,47 @@ def test_blank_districts_layer_falls_back_to_the_area_column(cells, workbook, tm
     assert (layer["District"] == layer["Metropolin"]).all() and set(layer["District"]) == {"תל אביב", "חיפה"}
 
 
+@pytest.mark.parametrize("code_page, cpg, zipped", [
+    ("UTF-8", False, False),   # the user's Districts.shp: UTF-8 text, the .cpg did not come along
+    ("cp1255", False, False),  # the user's is_mun.shp: Windows-1255 text and no .cpg
+    ("cp1255", True, False),
+    ("cp1255", False, True),
+    ("UTF-8", "CP1255", False),  # a .cpg that names the wrong code page
+])
+def test_hebrew_of_the_input_layers_is_read_whatever_their_code_page(cells, workbook, tmp_path, capsys, code_page, cpg, zipped):
+    """Without a .cpg GDAL reads shapefile text as Latin-1: 'מחוז' came out as '×\x9e×...' or 'îçåæ'."""
+    src = tmp_path / "layers"
+    src.mkdir()
+    districts = gpd.GeoDataFrame({"MACHOZ": ["מחוז מרכז", "מחוז חיפה"]},
+                                 geometry=[box(34.6, 31.9, 34.9, 32.2), box(34.9, 32.6, 35.2, 33.0)], crs="EPSG:4326")
+    muni = gpd.GeoDataFrame({"municipaln": ["תל אביב-יפו", "רמת גן"], "municipalc": ["5000", "8600"]},
+                            geometry=[box(34.75, 32.07, 34.81, 32.12), box(34.81, 32.03, 34.85, 32.12)], crs="EPSG:4326")
+    for layer, name in ((districts, "Districts"), (muni, "is_mun")):
+        layer.to_file(src / f"{name}.shp", encoding=code_page)
+        if cpg is False:
+            (src / f"{name}.cpg").unlink()
+        elif cpg is not True:
+            (src / f"{name}.cpg").write_text(cpg)
+    muni_path = src / "is_mun.shp"
+    if zipped:
+        muni_path = tmp_path / "is_mun.zip"
+        with zipfile.ZipFile(muni_path, "w") as z:
+            for part in src.glob("is_mun.*"):
+                z.write(part, part.name)
+
+    run_notebook(cells, RESULTS_XLSX=str(workbook), OUTPUT_FOLDER=str(tmp_path / "out"), GEOCODE=False,
+                 DISTRICTS_LAYER=str(src / "Districts.shp"), MUNI_LAYER=str(muni_path),
+                 MUNI_NAME_FIELD="municipaln", MUNI_CODE_FIELD="municipalc")
+
+    layer = gpd.read_file(tmp_path / "out" / "hubs_hatzav.shp").set_index("Name")
+    assert layer.at["תחנת רכבת מרכז", "District"] == "מחוז מרכז" and layer.at["תחנת רכבת צפון", "District"] == "מחוז חיפה"
+    assert (layer.at["תחנת רכבת מרכז", "Authority"], layer.at["תחנת רכבת מרכז", "AuthorityC"]) == ("תל אביב-יפו", "5000")
+    assert layer.at["צומת הדרום", "Authority"] == "רמת גן"
+    printed = capsys.readouterr().out
+    wanted = "utf-8" if code_page == "UTF-8" else "cp1255"
+    assert f"Districts.shp: text read as {wanted}" in printed and f"{muni_path.name}: text read as {wanted}" in printed
+
+
 @pytest.fixture
 def github(monkeypatch):
     """A local stand-in for the GitHub contents API that serves the files of this checkout."""

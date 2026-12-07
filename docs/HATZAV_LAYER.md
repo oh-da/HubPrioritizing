@@ -245,6 +245,12 @@ are ordinary paths and step 2 skips Google Drive). It needs no clone of the repo
    continue stops with a line that starts with `STOP:` and says what to fix.
 3. Step 6 prints the fields of the municipal layer and the two it chose. If the choice is
    wrong, type the field names in step 1 and run again from step 1.
+   Steps 5 and 6 also print the code page each shapefile's text was read with, for example
+   `is_mun.shp: text read as cp1255 (no .cpg file)`. A shapefile names its code page in a
+   `.cpg` file; when that file is missing or wrong, Hebrew used to come out as `×□×□` (UTF-8
+   text, as in `Districts.shp`) or `àáâ` (Windows-1255 text, as in `is_mun.shp`). The notebook
+   now decodes the text itself: UTF-8 when the bytes are valid UTF-8, else the code page of
+   the `.cpg`, else Windows-1255.
 4. Step 7 sends one request per hub to the geocoder, about 1.1 seconds apart (3 minutes for
    165 hubs). Answers are kept in `geocode_cache.csv` in the output folder, so a second run
    asks only for what is missing. `GEOCODE = False` skips it.

@@ -5,6 +5,9 @@ what `hub_prioritization_results.xlsx` can supply, and how `colab/hubs_hatzav_la
 builds the shapefile. The numbers below come from a run on the V1.1 exports of the repository
 (165 hubs, the same rows as the metadata workbook of 29 November 2026).
 
+`docs/HATZAV_SPEC_FIT_HE.md` explains in Hebrew why the spec does not fit the goal and the
+outputs of the project, for readers outside the team.
+
 ## It looks like a renaming job. It is not.
 
 The spec lists 27 fields and the results workbook has 70 columns, so the request reads as a

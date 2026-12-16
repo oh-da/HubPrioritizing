@@ -6,6 +6,7 @@
 |------|---------|
 | `hub_prioritization_results.xlsx` | The display workbook: one sheet (`hubs_final_results`), one Excel Table (`טבלה1`), values only, the 70 columns below in this order. Sorted by `Rank_TS_MC`. |
 | `hub_prioritization_results.csv` | Same table, `utf-8-sig` |
+| `hub_demand_by_mode.xlsx` | Each hub's `TotalDemand` split by mode, with the hub's group, name, type and rank (section 7.2; `demand_by_mode_basename`, `""` = off) |
 | `hub_identity.csv` | `group, hub_id, n_hexes, nodes, demand_models, HubNameHE, HubType` — the stable identity of each hub and the demand model(s) its nodes were read from |
 | `h3_layer.gpkg` | Shareable H3 cell layer (GeoPackage, layer `h3_cells`, EPSG:2039): every hub cell and every cell within the outer catchment ring of a scored hub, with the base attributes (area, ring, terminal, 2050 population and jobs), the hub identity, network, demand model and scores, and the nearest hub. `h3_layer_format` (gpkg / geojson / parquet / csv / none) and `h3_layer_extent` (hubs / influence / all); see `docs/H3_BASE_LAYER.md`. |
 | `run_report.md`, `run_report.json` | Inputs and encodings, metrics (nodes, hexagons, groups, matched demand nodes, hub type counts…), and every finding: lines without a mode, duplicated keys, nodes without demand, manual rows applied or unmatched, unnamed lines, status conflicts, hubs without a name, top 10 hubs |
@@ -49,3 +50,32 @@ whose columns differ.
 
 List-valued columns are written as their Python representation (`[400080, 513001]`,
 `['Metro', 'LRT']`) to match the previous workbook.
+
+## 7.2 `hub_demand_by_mode.xlsx`
+
+`TotalDemand` of a hub is the sum of the 2050 model demand (boardings + alightings) of its
+nodes. Each node carries the planned modes of the lines that stop at it, so the total can be
+split by mode. One row per hub of the results workbook, in the same order. Code:
+`src/pipeline/demand_by_mode.py`.
+
+| Sheet | Content |
+|-------|---------|
+| `ByMode` | `hub_id`, `group`, `HubNameHE`, `HubTypeHE`, `Metro`, `Overall_Rank`, `TotalDemand`, then one `Demand_<mode>` column per mode (rail first, buses last), `Demand_ModesSum`, `Check_Diff` (`Demand_ModesSum - TotalDemand`, 0 up to rounding), `Demand_SharedNodes`, `ManualOverride` |
+| `ByMode_Long` | One row per hub x mode: the hub columns, `Mode`, `ModeHE`, `Demand`, `Share` (of the hub's `TotalDemand`), `n_nodes`, `n_lines` (node x line pairs of the mode) |
+| `Nodes` | One row per hexagon x node x mode: the model that supplied the node's demand, `node_demand`, `modes_at_node`, `n_lines`, `split_share`, `manual_override` and the `demand` allotted to the mode |
+| `About` | The rules below |
+
+Rules:
+
+- **Single-mode node**: all its demand goes to its mode.
+- **Node served by several modes** (a stop shared by bus and LRT, say): the model gives one
+  number for the node, so it is split between the modes by the number of lines of each mode
+  at the node (`demand_by_mode_split=lines`, the default) or equally (`even`).
+  `Demand_SharedNodes` shows how much of a hub's demand depends on this rule.
+- **Manual demand override** (`manual_demand_updates.csv`, section 6.2): the value replaces the
+  total of the hexagon that holds the node. It goes to the modes of that node; the other
+  nodes of the hexagon get 0, exactly as they contribute nothing to `TotalDemand`.
+  `ManualOverride` marks the hubs concerned.
+
+The per-mode values of every hub add up to its `TotalDemand`; a hub where they do not is
+listed in the run report.

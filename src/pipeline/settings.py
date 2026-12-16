@@ -108,6 +108,11 @@ class PipelineConfig:
     # before the eligibility filter, and the node x line rows with their hub group.
     all_groups_basename: str = "hub_groups_all"
     network_nodes_basename: str = "network_nodes"
+    # Daily demand of each hub split by mode ('' = not written). A node served by several
+    # modes is split between them by the number of lines of each mode at the node
+    # ('lines') or equally ('even'); see src/pipeline/demand_by_mode.py.
+    demand_by_mode_basename: str = "hub_demand_by_mode"
+    demand_by_mode_split: str = "lines"
     keep_intermediates: bool = False
     # Shareable H3 cell layer written next to the workbook (h3_base runs only):
     # format 'gpkg' | 'geojson' | 'parquet' (GeoParquet) | 'csv' (WKT) | 'none';
@@ -138,7 +143,9 @@ class PipelineConfig:
             raise ConfigError("on_node_position_conflict must be 'warn' or 'error'")
         if self.node_position_tolerance_m < 0:
             raise ConfigError("node_position_tolerance_m must be >= 0")
-        for key in ("all_groups_basename", "network_nodes_basename"):
+        if self.demand_by_mode_split not in ("lines", "even"):
+            raise ConfigError("demand_by_mode_split must be 'lines' or 'even'")
+        for key in ("all_groups_basename", "network_nodes_basename", "demand_by_mode_basename"):
             if not isinstance(getattr(self, key), str):
                 raise ConfigError(f"{key} must be a string ('' turns the output off)")
         if self.h3_layer_format not in ("gpkg", "geojson", "parquet", "csv", "none"):

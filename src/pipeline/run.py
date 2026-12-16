@@ -23,6 +23,7 @@ from ..utils.logging import setup_logger
 from .aggregate import add_influence_area, aggregate_to_groups, tag_bus_terminals
 from .base_layer import add_influence_area_from_base, read_base_layer, tag_area_and_location_from_base, tag_bus_terminals_from_base
 from .demand import apply_manual_demand, assign_demand, load_demand_workbook
+from .demand_by_mode import node_demand_by_mode
 from .export import write_results_csv, write_results_xlsx
 from .grouping import apply_manual_groups, assign_hub_ids, group_hexes, hub_identity_table
 from .inputs import InputError, InputSet, read_csv_auto, read_excel_sheets, read_manual_groups, read_shapefile, validate_inputs
@@ -58,6 +59,7 @@ class RunResult:
     nodes: gpd.GeoDataFrame | None = None  # node x line rows after attach_modes (EPSG:2039)
     line_names: dict[str, str] = field(default_factory=dict)  # line id -> Hebrew display name
     hub_names: pd.DataFrame | None = None  # the optional h3_index -> HubNameHE table
+    demand_by_mode: pd.DataFrame | None = None  # hexagon x node x mode rows with the demand allotted (demand_by_mode.py)
 
 
 def _read_optional_csv(inputs: InputSet, key: str, report: RunReport, **kwargs) -> pd.DataFrame | None:
@@ -162,7 +164,9 @@ def run_pipeline(
     report.record_input("demand", inputs.path("demand"), sheets=list(sheets))
     by_region = load_demand_workbook(sheets, report)
     hexes = assign_demand(hexes, by_region, cfg.overlay_regions, report)
-    hexes = apply_manual_demand(hexes, _read_optional_csv(inputs, "manual_demand", report), report)
+    manual_demand = _read_optional_csv(inputs, "manual_demand", report)
+    hexes = apply_manual_demand(hexes, manual_demand, report)
+    demand_by_mode = node_demand_by_mode(hexes, nodes, by_region, cfg.demand_by_mode_split, manual_demand, report)
 
     # --- Part 3: groups, terminals, influence area ---------------------------------------
     log.info("Part 3: aggregation, terminals, influence area")
@@ -239,6 +243,7 @@ def run_pipeline(
         nodes=nodes,
         line_names=names,
         hub_names=hub_names,
+        demand_by_mode=demand_by_mode,
     )
 
 
@@ -280,6 +285,15 @@ def write_outputs(result: RunResult, output_dir: Path | str, version: str | None
         network_nodes = build_network_nodes_table(result.nodes, result.hexes, result.line_names)
         paths["network_nodes"] = out / f"{cfg.network_nodes_basename}.csv"
         network_nodes.to_csv(paths["network_nodes"], index=False, encoding="utf-8-sig")
+
+    if cfg.demand_by_mode_basename and result.demand_by_mode is not None:
+        from .demand_by_mode import hub_demand_by_mode, write_demand_by_mode_xlsx
+
+        wide, long = hub_demand_by_mode(result.demand_by_mode, result.results, result.report)
+        paths["demand_by_mode"] = write_demand_by_mode_xlsx(
+            wide, long, result.demand_by_mode, out / f"{cfg.demand_by_mode_basename}.xlsx", cfg.demand_by_mode_split
+        )
+        result.report.info("outputs", f"demand by mode written ({len(wide)} hubs)", path=str(paths["demand_by_mode"]))
 
     if result.base is not None and cfg.h3_layer_format != "none":
         from .h3_export import build_h3_layer, write_h3_layer
@@ -452,6 +466,8 @@ def run_from_cli(args: Any) -> int:
     print(f"✓ {len(result.results)} hubs written (version {result.report.metrics.get('version')})")
     print(f"  workbook : {paths['xlsx']}")
     print(f"  csv      : {paths['csv']}")
+    if "demand_by_mode" in paths:
+        print(f"  by mode  : {paths['demand_by_mode']}")
     print(f"  report   : {paths['report_md']}")
     print(f"  manifest : {paths.get('run_manifest')}")
     n_warn = len(result.report.warnings)

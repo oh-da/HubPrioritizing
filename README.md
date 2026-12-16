@@ -113,7 +113,7 @@ HubPrioritizing/
 │   │   ├── grouping.py           #   120 m union-find groups, manual merges, stable hub_id
 │   │   ├── spatial_tags.py       #   metro ring / district -> area, location (shapefile path)
 │   │   ├── demand.py             #   2050 demand workbook -> TotalDemand, TotalTransfers
-│   │   ├── demand_by_mode.py     #   hub_demand_by_mode.xlsx: TotalDemand split by mode
+│   │   ├── demand_by_mode.py     #   hub_demand_by_mode.xlsx: TotalDemand split by mode (rail stations as one 'Rail')
 │   │   ├── aggregate.py          #   hexagons -> hubs; terminals and pop/jobs rings (shapefile path)
 │   │   ├── base_layer.py         #   H3 base layer: prepare-base builder + run-time lookups
 │   │   ├── h3_export.py          #   shareable H3 cell layer (h3_layer.gpkg, hubs export-h3)
@@ -134,6 +134,7 @@ HubPrioritizing/
 ├── colab/hubs_hatzav_layer.ipynb # the hub layer in the field structure of the חצב GIS platform (docs/HATZAV_LAYER.md)
 ├── scripts/compare_base_layer.py # H3 base layer vs shapefile overlay on one run
 ├── scripts/export_shapefiles.py  # a run's hubs and lines as shapefiles (docs/EXPORT_SHAPEFILES.md)
+├── scripts/rebuild_demand_by_mode.py # apply the current demand-by-mode rules to an earlier run's workbook
 ├── docs/                         # methodology, inputs, outputs, deviations, the H3 base layer
 ├── pyproject.toml                # package + `hubs` console script
 └── CLAUDE.md                     # framework specification

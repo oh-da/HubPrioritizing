@@ -113,6 +113,9 @@ class PipelineConfig:
     # ('lines') or equally ('even'); see src/pipeline/demand_by_mode.py.
     demand_by_mode_basename: str = "hub_demand_by_mode"
     demand_by_mode_split: str = "lines"
+    # A node served by several rail modes (high-speed, interurban, suburban) is one rail
+    # station: True merges its rail modes into one 'Rail' entry instead of splitting them.
+    demand_by_mode_merge_rail: bool = True
     keep_intermediates: bool = False
     # Shareable H3 cell layer written next to the workbook (h3_base runs only):
     # format 'gpkg' | 'geojson' | 'parquet' (GeoParquet) | 'csv' (WKT) | 'none';

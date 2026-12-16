@@ -166,7 +166,7 @@ def run_pipeline(
     hexes = assign_demand(hexes, by_region, cfg.overlay_regions, report)
     manual_demand = _read_optional_csv(inputs, "manual_demand", report)
     hexes = apply_manual_demand(hexes, manual_demand, report)
-    demand_by_mode = node_demand_by_mode(hexes, nodes, by_region, cfg.demand_by_mode_split, manual_demand, report)
+    demand_by_mode = node_demand_by_mode(hexes, nodes, by_region, cfg.demand_by_mode_split, manual_demand, report, cfg.demand_by_mode_merge_rail)
 
     # --- Part 3: groups, terminals, influence area ---------------------------------------
     log.info("Part 3: aggregation, terminals, influence area")

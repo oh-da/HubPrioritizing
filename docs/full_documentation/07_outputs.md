@@ -68,6 +68,12 @@ split by mode. One row per hub of the results workbook, in the same order. Code:
 Rules:
 
 - **Single-mode node**: all its demand goes to its mode.
+- **Rail station** (a node served by several rail modes: high-speed, interurban, suburban):
+  its rail modes are merged into one `Rail` (רכבת) entry with all of their demand. Line counts
+  say nothing about how a station's riders divide between rail services (one high-speed line
+  can carry most of them), so they are not split. `merged_modes` on the `Nodes` sheet lists
+  the modes merged; a node with a single rail mode keeps its name
+  (`demand_by_mode_merge_rail`, default `true`).
 - **Node served by several modes** (a stop shared by bus and LRT, say): the model gives one
   number for the node, so it is split between the modes by the number of lines of each mode
   at the node (`demand_by_mode_split=lines`, the default) or equally (`even`).
@@ -79,3 +85,11 @@ Rules:
 
 The per-mode values of every hub add up to its `TotalDemand`; a hub where they do not is
 listed in the run report.
+
+To apply the current rules to a workbook written by an earlier run (no new run needed: the
+`Nodes` sheet holds every node's demand):
+
+```bash
+python scripts/rebuild_demand_by_mode.py OUT/hub_demand_by_mode.xlsx            # rewrite in place
+python scripts/rebuild_demand_by_mode.py OUT/hub_demand_by_mode.xlsx --out NEW.xlsx
+```

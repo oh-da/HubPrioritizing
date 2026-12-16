@@ -113,7 +113,7 @@ HubPrioritizing/
 │   │   ├── grouping.py           #   120 m union-find groups, manual merges, stable hub_id
 │   │   ├── spatial_tags.py       #   metro ring / district -> area, location (shapefile path)
 │   │   ├── demand.py             #   2050 demand workbook -> TotalDemand, TotalTransfers
-│   │   ├── demand_by_mode.py     #   hub_demand_by_mode.xlsx: TotalDemand split by mode (rail stations as one 'Rail')
+│   │   ├── demand_by_mode.py     #   hub_demand_by_mode.xlsx: TotalDemand split by mode (rail modes as one 'Rail')
 │   │   ├── aggregate.py          #   hexagons -> hubs; terminals and pop/jobs rings (shapefile path)
 │   │   ├── base_layer.py         #   H3 base layer: prepare-base builder + run-time lookups
 │   │   ├── h3_export.py          #   shareable H3 cell layer (h3_layer.gpkg, hubs export-h3)

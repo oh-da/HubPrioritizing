@@ -166,7 +166,7 @@ def run_pipeline(
     hexes = assign_demand(hexes, by_region, cfg.overlay_regions, report)
     manual_demand = _read_optional_csv(inputs, "manual_demand", report)
     hexes = apply_manual_demand(hexes, manual_demand, report)
-    demand_by_mode = node_demand_by_mode(hexes, nodes, by_region, cfg.demand_by_mode_split, manual_demand, report, cfg.demand_by_mode_merge_rail)
+    demand_by_mode = node_demand_by_mode(hexes, nodes, by_region, cfg.demand_by_mode_split, manual_demand, report, cfg.demand_by_mode_rail)
 
     # --- Part 3: groups, terminals, influence area ---------------------------------------
     log.info("Part 3: aggregation, terminals, influence area")
@@ -291,7 +291,7 @@ def write_outputs(result: RunResult, output_dir: Path | str, version: str | None
 
         wide, long = hub_demand_by_mode(result.demand_by_mode, result.results, result.report)
         paths["demand_by_mode"] = write_demand_by_mode_xlsx(
-            wide, long, result.demand_by_mode, out / f"{cfg.demand_by_mode_basename}.xlsx", cfg.demand_by_mode_split
+            wide, long, result.demand_by_mode, out / f"{cfg.demand_by_mode_basename}.xlsx", cfg.demand_by_mode_split, cfg.demand_by_mode_rail
         )
         result.report.info("outputs", f"demand by mode written ({len(wide)} hubs)", path=str(paths["demand_by_mode"]))
 

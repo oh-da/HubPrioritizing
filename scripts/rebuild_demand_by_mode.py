@@ -2,11 +2,11 @@
 """Rewrite a run's hub_demand_by_mode.xlsx with the current rules, without a new run.
 
 The workbook's Nodes sheet holds every node's allotted demand, so the current rules (today:
-the rail merge, a node served by several rail modes counted as one 'Rail' entry) can be
-applied to it and the hub tables rebuilt. Hub totals are unchanged.
+every rail mode reported as one 'Rail' mode) can be applied to it and the hub tables
+rebuilt. Hub totals are unchanged.
 
 Usage:
-    python scripts/rebuild_demand_by_mode.py OUT/hub_demand_by_mode.xlsx [--out NEW.xlsx] [--split lines|even] [--no-merge-rail]
+    python scripts/rebuild_demand_by_mode.py OUT/hub_demand_by_mode.xlsx [--out NEW.xlsx] [--split lines|even] [--rail all|station|split]
 
 Without --out the workbook is rewritten in place.
 """
@@ -25,10 +25,11 @@ def main() -> int:
     ap.add_argument("xlsx", help="hub_demand_by_mode.xlsx of a run")
     ap.add_argument("--out", help="where to write (default: rewrite the input)")
     ap.add_argument("--split", choices=("lines", "even"), help="split rule for shared nodes (default: the one the workbook records)")
-    ap.add_argument("--no-merge-rail", action="store_true", help="keep each rail mode apart (split by line count)")
+    ap.add_argument("--rail", choices=("all", "station", "split"), default="all",
+                    help="rail modes as one 'Rail' mode (all, default), only at stations served by several (station), or apart (split)")
     args = ap.parse_args()
     out = Path(args.out or args.xlsx)
-    wide, long = rebuild_demand_by_mode_xlsx(args.xlsx, out, args.split, merge_rail=not args.no_merge_rail)
+    wide, long = rebuild_demand_by_mode_xlsx(args.xlsx, out, args.split, rail=args.rail)
     off = wide[wide["Check_Diff"].abs() > 0.5]
     modes = [c.removeprefix("Demand_") for c in wide.columns if c.startswith("Demand_") and c not in ("Demand_ModesSum", "Demand_SharedNodes")]
     print(f"✓ {len(wide)} hubs written: {out}")

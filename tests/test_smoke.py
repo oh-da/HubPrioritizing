@@ -56,6 +56,13 @@ def test_run_pipeline_end_to_end(dirs, tmp_path):
     assert paths["hub_groups_all"].exists() and paths["network_nodes"].exists()
     assert len(pd.read_csv(paths["hub_groups_all"], encoding="utf-8-sig")) == len(result.groups) == 3
     assert (tmp_path / "out" / "network_nodes.csv").exists()
+    # demand by mode: hub A 120,000 = LRT 60,000 + Metro 40,000 + Suburban Rail 20,000;
+    # hub B's override (node 4, BRT) replaces the hexagon total, so BRT 2,500 and LRT 0
+    by_mode = pd.read_excel(paths["demand_by_mode"], sheet_name="ByMode").set_index("group")
+    assert len(by_mode) == len(res) and (by_mode["Check_Diff"].abs() < 0.5).all()
+    row_a, row_b = by_mode.loc[int(a["group"])], by_mode.loc[int(b["group"])]
+    assert (row_a["Demand_LRT"], row_a["Demand_Metro"], row_a["Demand_Suburban Rail"]) == (60000, 40000, 20000)
+    assert (row_b["Demand_BRT"], row_b["Demand_LRT"], bool(row_b["ManualOverride"])) == (2500, 0, True)
     calc = load_workbook(paths["calc_xlsx"])
     assert {"Parameters", "8_FinalScore", "9_Ranking", "Hub_Explorer"} <= set(calc.sheetnames)
     assert "Metrics" in paths["report_md"].read_text(encoding="utf-8")

@@ -495,6 +495,7 @@ HubPrioritizing/
 │   │   ├── grouping.py          #   120 m union-find groups, manual merges, stable hub_id
 │   │   ├── spatial_tags.py      #   metro ring / district -> area, location (shapefile path)
 │   │   ├── demand.py            #   demand workbook -> TotalDemand, TotalTransfers, overrides
+│   │   ├── demand_by_mode.py    #   hub_demand_by_mode.xlsx: each hub's TotalDemand split by mode
 │   │   ├── aggregate.py         #   hexagons -> hubs; terminals, pop/jobs rings (shapefile path)
 │   │   ├── base_layer.py        #   H3 base layer: prepare-base builder + the run-time lookups
 │   │   ├── h3_export.py         #   shareable H3 cell layer (h3_layer.gpkg, hubs export-h3)
@@ -636,6 +637,11 @@ HubPrioritizing/
 - `hub_scoring_calculation.xlsx`, written by every run next to the display workbook (which stays values-only): eligibility and tier rules, the five criteria (raw value -> per-tier 1-10), the Monte Carlo draws and mean weights, the final score with points per criterion, the three ranks, a hub explorer and a `Checks` sheet against the pipeline values; all derived cells are formulas driven by named cells on `Parameters`
 - The Monte Carlo mean is linear, so the score is Σ norm × mean weight of the hub type; the draws are regenerated from the seed (bit-identical) and stored as values
 - `calc_workbook_basename` (`""` turns it off); the code is `src/pipeline/calc_workbook.py`
+
+#### Demand by Mode
+- `hub_demand_by_mode.xlsx`, written by every run: each scored hub's `TotalDemand` split by the planned mode of the lines at its nodes (`ByMode`: one `Demand_<mode>` column per mode; `ByMode_Long`: hub x mode with share; `Nodes`: the node-level allocation; `About`)
+- A node served by several modes is split by its line count per mode (`demand_by_mode_split`: `lines` / `even`); a manual demand override goes to the modes of its node, the other nodes of its hexagon get 0 (as in `TotalDemand`). The per-mode values add up to `TotalDemand` (`Check_Diff`)
+- `demand_by_mode_basename` (`""` turns it off); the code is `src/pipeline/demand_by_mode.py`
 
 #### Comparison Inputs
 - `hub_groups_all.csv`, written by every run: one row per hub group before the eligibility filter, with `eligible` and `exclusion_reason` (`all_groups_basename`)

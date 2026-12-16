@@ -9,7 +9,11 @@ nodes (:mod:`.demand`). Every node carries the planned modes of the lines that s
    mode gives it all its demand. A node served by several modes (a stop shared by bus and
    LRT, say) is split between them by the number of lines of each mode at that node
    (``split='lines'``) or evenly (``split='even'``); the shared-node demand is reported
-   apart so the split can be judged.
+   apart so the split can be judged. Rail modes are the exception (:func:`merge_rail_modes`):
+   a node served by several rail modes (high-speed, interurban, suburban) is one rail
+   station, and line counts say nothing about how its riders divide (one high-speed line
+   can carry most of them), so those modes become one ``Rail`` entry with all of their
+   demand.
 2. A manual demand override (``manual_demand_updates.csv``) is a station value for one
    node, and :func:`.demand.apply_manual_demand` makes it the total of every hexagon that
    holds the node. Here the value goes to the modes of that node and the other nodes of
@@ -39,6 +43,10 @@ from .spatial_tags import AREA_COL
 
 SPLIT_METHODS = ("lines", "even")
 
+# Rail modes merged into MERGED_RAIL at a node that two or more of them serve.
+RAIL_MODES = ("HighSpeed Rail", "Interurban Rail", "Rail", "Suburban Rail")
+MERGED_RAIL = "Rail"
+
 # Column order of the per-mode columns: rail and rapid modes first, buses last; modes not
 # listed here follow in alphabetical order.
 MODE_ORDER = (
@@ -50,7 +58,7 @@ MODE_LABELS_HE = {**MODE_HEBREW_MAP, "Rail": "רכבת", "Light Rail": 'רק"ל'
 HUB_INFO_COLUMNS = ("hub_id", "group", "HubNameHE", "HubTypeHE", "Metro", "Overall_Rank")
 NODE_COLUMNS = (
     "hub_id", "group", "h3_index", "node", "model", "node_demand", "modes_at_node", "Mode_Planned",
-    "n_lines", "split_share", "manual_override", "demand",
+    "merged_modes", "n_lines", "split_share", "manual_override", "demand",
 )  # fmt: skip
 
 _TOLERANCE = 0.5  # passengers; below this a difference is rounding
@@ -73,6 +81,7 @@ def node_demand_by_mode(
     split: str = "lines",
     manual_updates: pd.DataFrame | None = None,
     report: RunReport | None = None,
+    merge_rail: bool = True,
 ) -> pd.DataFrame:
     """One row per hexagon x node x mode with the node demand allotted to that mode.
 
@@ -86,6 +95,8 @@ def node_demand_by_mode(
             of lines of each mode at the node) or ``'even'``.
         manual_updates: the ``manual_demand_updates.csv`` table given to
             :func:`.demand.apply_manual_demand` (None = no overrides).
+        merge_rail: merge the rail modes of a node served by several of them into one
+            ``Rail`` entry (:func:`merge_rail_modes`) instead of splitting them.
 
     Returns:
         The columns of :data:`NODE_COLUMNS`. ``demand`` adds up, per hexagon, to the
@@ -135,6 +146,7 @@ def node_demand_by_mode(
                         "node_demand": node_demand,
                         "modes_at_node": len(modes),
                         MODE_COL: mode,
+                        "merged_modes": mode,
                         "n_lines": n,
                         "split_share": share,
                         "manual_override": False,
@@ -158,7 +170,13 @@ def node_demand_by_mode(
         rows.extend(hex_rows)
 
     out = pd.DataFrame(rows, columns=list(NODE_COLUMNS))
+    merged_nodes = 0
+    if merge_rail:
+        before = out[out[MODE_COL].isin(RAIL_MODES)].groupby(["h3_index", "node"]).size()
+        merged_nodes = int((before > 1).sum())
+        out = merge_rail_modes(out, split)
     if report is not None:
+        report.set_metric("demand_by_mode_rail_nodes_merged", merged_nodes)
         shared = out.loc[out["modes_at_node"] > 1, "demand"].sum()
         report.set_metric("demand_by_mode_split", split)
         report.set_metric("demand_by_mode_shared_node_demand", round(float(shared), 1))
@@ -166,6 +184,62 @@ def node_demand_by_mode(
         if mismatched:
             report.warn("demand_by_mode", f"{mismatched} hexagons whose TotalDemand differs from the sum of their nodes without a manual override; their per-mode values were scaled to TotalDemand")
     return out
+
+
+def merge_rail_modes(node_rows: pd.DataFrame, split: str = "lines") -> pd.DataFrame:
+    """Merge the rail modes of every node that two or more of them serve into one ``Rail`` row.
+
+    The merged row carries the node's whole rail demand, the sum of the rail line counts
+    and, in ``merged_modes``, the modes it replaces (``;``-joined). Nodes with one rail
+    mode keep it under its own name. Where a merged node is also served by a non-rail
+    mode, its demand is divided again between ``Rail`` and that mode by ``split``, with
+    ``Rail`` counting all of its lines. The demand of each node, and so of each hexagon and
+    hub, is unchanged. Works on the output of :func:`node_demand_by_mode`, also when read
+    back from the ``Nodes`` sheet of a ``hub_demand_by_mode.xlsx``.
+    """
+    if split not in SPLIT_METHODS:
+        raise ValueError(f"split must be one of {SPLIT_METHODS}; got {split!r}")
+    rows = node_rows.reset_index(drop=True).copy()
+    if "merged_modes" not in rows.columns:
+        rows["merged_modes"] = rows[MODE_COL]
+    rows["_ord"] = range(len(rows))
+    key = ["h3_index", "node"]
+    is_rail = rows[MODE_COL].isin(RAIL_MODES)
+    target = is_rail & (is_rail.groupby([rows[k] for k in key]).transform("sum") > 1)
+    if not target.any():
+        return rows.drop(columns="_ord")[[c for c in NODE_COLUMNS if c in rows.columns]]
+
+    summed = {"merged_modes", "n_lines", "demand", "_ord", "manual_override"}
+    first = {c: "first" for c in rows.columns if c not in (*key, MODE_COL, *summed)}
+    merged = (
+        rows[target]
+        .groupby(key, sort=False)
+        .agg(
+            {
+                **first,
+                "merged_modes": lambda s: ";".join(sorted({m for v in s for m in str(v).split(";")}, key=mode_sort_key)),
+                "n_lines": "sum",
+                "demand": "sum",
+                "manual_override": "any",
+                "_ord": "min",
+            }
+        )
+        .reset_index()
+        .assign(**{MODE_COL: MERGED_RAIL})
+    )
+    out = pd.concat([rows[~target], merged], ignore_index=True)
+    touched = out.set_index(key).index.isin(merged.set_index(key).index)
+
+    by_node = out.groupby(key)
+    k = by_node[MODE_COL].transform("size")
+    lines = by_node["n_lines"].transform("sum")
+    total = by_node["demand"].transform("sum")
+    share = (out["n_lines"] / lines).where(lines > 0, 1 / k) if split == "lines" else 1 / k
+    out.loc[touched, "modes_at_node"] = k[touched]
+    out.loc[touched, "split_share"] = share[touched]
+    out.loc[touched, "demand"] = (total * share)[touched]
+    out = out.sort_values("_ord", kind="stable").drop(columns="_ord").reset_index(drop=True)
+    return out[[c for c in NODE_COLUMNS if c in out.columns]]
 
 
 def _hub_info(results: pd.DataFrame) -> pd.DataFrame:
@@ -234,7 +308,8 @@ ABOUT_ROWS = (
     ("ByMode_Long", "One row per hub x mode: demand, share of the hub total, number of nodes and of node x line pairs of that mode."),
     ("Nodes", "One row per node x mode: the model that supplied the node's demand, the node demand, the share given to the mode and the demand allotted."),
     ("Single-mode node", "All the node's demand goes to its mode."),
-    ("Shared node", "A node served by several modes is split between them: split rule '{split}' ('lines' = by the number of lines of each mode at the node, 'even' = equally). Demand_SharedNodes shows how much of a hub's demand depends on that rule."),
+    ("Rail station", "A node served by several rail modes (high-speed, interurban, suburban) is one rail station: its rail modes are merged into one 'Rail' (רכבת) entry with all of their demand, not split by line count (one high-speed line can carry most of the riders). merged_modes on the Nodes sheet lists the modes merged. A node with one rail mode keeps its name."),
+    ("Shared node", "A node still served by several modes after that is split between them: split rule '{split}' ('lines' = by the number of lines of each mode at the node, 'even' = equally). Demand_SharedNodes shows how much of a hub's demand depends on that rule."),
     ("Manual override", "A row of manual_demand_updates.csv is a station value for one node and becomes the total of the hexagon holding it (as in TotalDemand). That value goes to the modes of that node; the other nodes of the hexagon get 0, as in TotalDemand. ManualOverride marks the hubs concerned."),
     ("Check_Diff", "Demand_ModesSum - TotalDemand; 0 up to rounding for every hub."),
 )
@@ -277,3 +352,38 @@ def write_demand_by_mode_xlsx(wide: pd.DataFrame, long: pd.DataFrame, node_rows:
     about.column_dimensions["B"].width = 120
     wb.save(path)
     return path
+
+
+def _split_rule_from_about(wb_path: Path) -> str | None:
+    """The split rule a workbook was written with, read from its ``About`` sheet."""
+    import re
+
+    about = pd.read_excel(wb_path, sheet_name="About")
+    for text in about.iloc[:, 1].astype(str):
+        m = re.search(r"split rule '(\w+)'", text)
+        if m and m.group(1) in SPLIT_METHODS:
+            return m.group(1)
+    return None
+
+
+def rebuild_demand_by_mode_xlsx(src: Path | str, out: Path | str, split: str | None = None, merge_rail: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Rewrite a ``hub_demand_by_mode.xlsx`` with the current rules, without a new run.
+
+    The ``Nodes`` sheet holds every node's allotted demand, so the rail merge
+    (:func:`merge_rail_modes`) can be applied to it and the hub tables rebuilt; the hubs,
+    their order and ``TotalDemand`` come from the ``ByMode`` sheet. ``split`` defaults to
+    the rule recorded in the workbook's ``About`` sheet (``'lines'`` if none). Returns
+    ``(wide, long)``.
+    """
+    src, out = Path(src), Path(out)
+    split = split or _split_rule_from_about(src) or "lines"
+    nodes = pd.read_excel(src, sheet_name="Nodes")
+    hubs = pd.read_excel(src, sheet_name="ByMode")
+    info = hubs[[c for c in (*HUB_INFO_COLUMNS, DEMAND_COL) if c in hubs.columns]]
+    if merge_rail:
+        nodes = merge_rail_modes(nodes, split)
+    elif "merged_modes" not in nodes.columns:
+        nodes = nodes.assign(merged_modes=nodes[MODE_COL])[[c for c in NODE_COLUMNS if c in nodes.columns or c == "merged_modes"]]
+    wide, long = hub_demand_by_mode(nodes, info)
+    write_demand_by_mode_xlsx(wide, long, nodes, out, split)
+    return wide, long

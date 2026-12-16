@@ -640,7 +640,7 @@ HubPrioritizing/
 
 #### Demand by Mode
 - `hub_demand_by_mode.xlsx`, written by every run: each scored hub's `TotalDemand` split by the planned mode of the lines at its nodes (`ByMode`: one `Demand_<mode>` column per mode; `ByMode_Long`: hub x mode with share; `Nodes`: the node-level allocation; `About`)
-- A node served by several rail modes (high-speed, interurban, suburban) is one rail station: its rail modes become one `Rail` entry, not split by line count (`demand_by_mode_merge_rail`, default true)
+- Rail modes (high-speed, interurban, suburban) are reported as one `Rail` mode, never split by line count (`demand_by_mode_rail`: `all` default / `station` = only at a node served by several / `split`)
 - Any other node served by several modes is split by its line count per mode (`demand_by_mode_split`: `lines` / `even`); a manual demand override goes to the modes of its node, the other nodes of its hexagon get 0 (as in `TotalDemand`). The per-mode values add up to `TotalDemand` (`Check_Diff`)
 - `demand_by_mode_basename` (`""` turns it off); the code is `src/pipeline/demand_by_mode.py`; `scripts/rebuild_demand_by_mode.py` applies the current rules to an earlier run's workbook
 

@@ -100,7 +100,7 @@ def test_manual_override_for_another_model_is_ignored(network):
     updates = pd.DataFrame({"node": [4], "total_demand": [500], "model": ["Haifa"]})
     rows = node_demand_by_mode(hexes, nodes, demand, manual_updates=updates)
     assert not rows["manual_override"].any()
-    assert _by_mode(rows, 1) == pytest.approx({"Suburban Rail": 100, "Bus": 50})
+    assert _by_mode(rows, 1) == pytest.approx({"Rail": 100, "Bus": 50})  # suburban reported as Rail
 
 
 def test_override_of_a_node_without_model_demand(network):
@@ -110,7 +110,7 @@ def test_override_of_a_node_without_model_demand(network):
     hexes.loc[hexes["h3_index"] == "h3", "TotalDemand"] = 800.0
     updates = pd.DataFrame({"node": [4], "total_demand": [800]})
     rows = node_demand_by_mode(hexes, nodes, demand, manual_updates=updates)
-    assert _by_mode(rows, 1) == pytest.approx({"Suburban Rail": 800, "Bus": 0})
+    assert _by_mode(rows, 1) == pytest.approx({"Rail": 800, "Bus": 0})
 
 
 def test_unknown_split_rule_raises(network):
@@ -138,7 +138,7 @@ def test_hub_tables(network):
 
     assert wide["group"].tolist() == [1, 0]  # the order of the results table
     mode_cols = [c for c in wide.columns if c.startswith("Demand_") and c not in ("Demand_ModesSum", "Demand_SharedNodes")]
-    assert mode_cols == ["Demand_Suburban Rail", "Demand_Metro", "Demand_LRT", "Demand_Bus"]  # rail first, bus last
+    assert mode_cols == ["Demand_Rail", "Demand_Metro", "Demand_LRT", "Demand_Bus"]  # rail first, bus last
     a = wide.set_index("group").loc[0]
     assert a["Demand_Metro"] == pytest.approx(100000) and a["Demand_LRT"] == pytest.approx(20300) and a["Demand_Bus"] == pytest.approx(600)
     assert a["Demand_SharedNodes"] == pytest.approx(900)
@@ -157,7 +157,7 @@ def test_hub_tables_keep_only_scored_hubs(network):
     rows = node_demand_by_mode(*network)
     wide, long = hub_demand_by_mode(rows, _results().iloc[[1]])
     assert wide["group"].tolist() == [0] and set(long["group"]) == {0}
-    assert "Demand_Suburban Rail" not in wide.columns  # only modes of the hubs kept
+    assert "Demand_Rail" not in wide.columns  # only modes of the hubs kept
 
 
 def test_check_mismatch_is_reported(network):
@@ -222,7 +222,7 @@ def rail_network():
 
 
 def test_rail_station_is_one_rail_entry(rail_network):
-    rows = node_demand_by_mode(*rail_network)
+    rows = node_demand_by_mode(*rail_network, rail="station")
     n10 = rows[rows["node"] == 10]
     assert len(n10) == 1
     r = n10.iloc[0]
@@ -231,6 +231,14 @@ def test_rail_station_is_one_rail_entry(rail_network):
     assert r["n_lines"] == 6 and r["modes_at_node"] == 1 and r["split_share"] == 1
     n11 = rows[rows["node"] == 11].iloc[0]
     assert n11["Mode_Planned"] == "Suburban Rail" and n11["merged_modes"] == "Suburban Rail"
+
+
+def test_all_rail_modes_are_rail(rail_network):
+    rows = node_demand_by_mode(*rail_network)  # rail='all', the default
+    assert set(rows["Mode_Planned"]) == {"Rail", "LRT"}
+    n11 = rows[rows["node"] == 11].iloc[0]
+    assert n11["Mode_Planned"] == "Rail" and n11["merged_modes"] == "Suburban Rail" and n11["demand"] == pytest.approx(500)
+    assert rows[rows["node"] == 10].iloc[0]["demand"] == pytest.approx(60000)
 
 
 def test_rail_station_with_another_mode_is_split_with_rail_as_one(rail_network):
@@ -242,8 +250,8 @@ def test_rail_station_with_another_mode_is_split_with_rail_as_one(rail_network):
     assert even.loc["Rail", "demand"] == pytest.approx(450)
 
 
-def test_merge_rail_can_be_turned_off(rail_network):
-    rows = node_demand_by_mode(*rail_network, merge_rail=False)
+def test_rail_split_keeps_rail_modes_apart(rail_network):
+    rows = node_demand_by_mode(*rail_network, rail="split")
     n10 = rows[rows["node"] == 10].set_index("Mode_Planned")
     assert n10.loc["HighSpeed Rail", "demand"] == pytest.approx(10000)  # the old line-count split
     assert "Rail" not in set(rows["Mode_Planned"])
@@ -251,7 +259,7 @@ def test_merge_rail_can_be_turned_off(rail_network):
 
 def test_rail_merge_keeps_hub_totals_and_shared_demand(rail_network):
     report = RunReport()
-    rows = node_demand_by_mode(*rail_network, report=report)
+    rows = node_demand_by_mode(*rail_network, rail="station", report=report)
     assert report.metrics["demand_by_mode_rail_nodes_merged"] == 2
     results = pd.DataFrame({"group": [0, 1], "HubNameHE": ["תחנה", "צומת"], "TotalDemand": [60500.0, 900.0]})
     wide, _ = hub_demand_by_mode(rows, results)
@@ -276,21 +284,28 @@ def test_rebuild_an_existing_workbook(rail_network, tmp_path):
     """A workbook written before the rail merge is rebuilt from its Nodes sheet."""
     from src.pipeline.demand_by_mode import rebuild_demand_by_mode_xlsx
 
-    old_rows = node_demand_by_mode(*rail_network, merge_rail=False).drop(columns="merged_modes")
+    old_rows = node_demand_by_mode(*rail_network, rail="split").drop(columns="merged_modes")
     results = pd.DataFrame({"hub_id": ["H0", "H1"], "group": [0, 1], "HubNameHE": ["תחנה", "צומת"], "TotalDemand": [60500.0, 900.0]})
     wide, long = hub_demand_by_mode(old_rows, results)
     src = write_demand_by_mode_xlsx(wide, long, old_rows, tmp_path / "old.xlsx", "lines")
 
     new_wide, _ = rebuild_demand_by_mode_xlsx(src, tmp_path / "new.xlsx")
     w = new_wide.set_index("group")
-    assert w.loc[0, "Demand_Rail"] == pytest.approx(60000) and "Demand_HighSpeed Rail" not in new_wide.columns
+    assert w.loc[0, "Demand_Rail"] == pytest.approx(60500)  # the suburban-only node too
+    assert [c for c in new_wide.columns if c.endswith(" Rail")] == []
     assert (new_wide["Check_Diff"] == 0).all() and new_wide["group"].tolist() == [0, 1]
     nodes = pd.read_excel(tmp_path / "new.xlsx", sheet_name="Nodes")
     assert "Rail" in set(nodes["Mode_Planned"]) and "merged_modes" in nodes.columns
     about = " ".join(pd.read_excel(tmp_path / "new.xlsx", sheet_name="About")["Description"])
-    assert "Rail" in about and "'lines'" in about
+    assert "Rail rule 'all'" in about and "'lines'" in about
+    station, _ = rebuild_demand_by_mode_xlsx(src, tmp_path / "station.xlsx", rail="station")
+    assert station.set_index("group").loc[0, "Demand_Suburban Rail"] == pytest.approx(500)
+    with pytest.raises(ValueError):
+        rebuild_demand_by_mode_xlsx(src, tmp_path / "x.xlsx", rail="none")
 
 
-def test_merge_rail_config_key():
-    assert load_config(None, {}).demand_by_mode_merge_rail is True
-    assert load_config(None, {"demand_by_mode_merge_rail": "false"}).demand_by_mode_merge_rail is False
+def test_rail_config_key():
+    assert load_config(None, {}).demand_by_mode_rail == "all"
+    assert load_config(None, {"demand_by_mode_rail": "station"}).demand_by_mode_rail == "station"
+    with pytest.raises(ConfigError):
+        load_config(None, {"demand_by_mode_rail": "none"})

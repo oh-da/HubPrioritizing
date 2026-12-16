@@ -68,12 +68,13 @@ split by mode. One row per hub of the results workbook, in the same order. Code:
 Rules:
 
 - **Single-mode node**: all its demand goes to its mode.
-- **Rail station** (a node served by several rail modes: high-speed, interurban, suburban):
-  its rail modes are merged into one `Rail` (רכבת) entry with all of their demand. Line counts
-  say nothing about how a station's riders divide between rail services (one high-speed line
-  can carry most of them), so they are not split. `merged_modes` on the `Nodes` sheet lists
-  the modes merged; a node with a single rail mode keeps its name
-  (`demand_by_mode_merge_rail`, default `true`).
+- **Rail**: high-speed, interurban and suburban rail are reported as one mode, `Rail` (רכבת),
+  with all of their demand. Line counts say nothing about how a station's riders divide
+  between rail services (one high-speed line can carry most of them), so they are not split.
+  `merged_modes` on the `Nodes` sheet lists the modes behind each `Rail` row.
+  `demand_by_mode_rail`: `all` (default), `station` (only at a node served by several rail
+  modes; a node with one rail mode keeps its name) or `split` (rail modes kept apart and split
+  like other modes).
 - **Node served by several modes** (a stop shared by bus and LRT, say): the model gives one
   number for the node, so it is split between the modes by the number of lines of each mode
   at the node (`demand_by_mode_split=lines`, the default) or equally (`even`).

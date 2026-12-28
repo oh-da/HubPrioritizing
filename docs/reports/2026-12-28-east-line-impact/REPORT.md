@@ -336,6 +336,47 @@ from 1,053 to 983, the exported hubs grow from 157 to 168, 20 hubs change member
 
 ---
 
+## B6. Does the line change the urgency of the hubs?
+
+The hub list feeds the urgency model (repository `oh-da/HubUrgency`): it links planned projects to each
+hub by H3 cell and scores the hub from the status of its projects (`status_progress_pct`); 50 % or more
+is urgent (דחוף). It was run on four versions of the hub list with the `Input` folder of that repository
+(`map_layer_v0.60.2.geojson`, `status_weights.csv`, `status_overrides.csv`, `hub_link_overrides.csv`).
+
+| Version of the hub list | Hubs | Urgent | Not urgent | Hubs with no project | Mean progress % |
+|---|---:|---:|---:|---:|---:|
+| With the East line | 165 | 135 | 30 | 16 | 64.22 |
+| With the East line, Bilu merged | 165 | 135 | 30 | 16 | 64.22 |
+| Without the East line | 157 | 128 | 29 | 17 | 64.06 |
+| Without the East line, Bilu merged | 157 | 128 | 29 | 17 | 64.06 |
+
+No hub changes its urgency mark. Of the 157 hubs present in all versions, 155 are identical (same
+projects, same score). The differences:
+
+- **Eight hubs leave the list** (B2); seven were urgent. Their urgency came from real Metro projects
+  (mainly `m3 - מטרו - גזע מרכזי`), not from the East line.
+- **נמל התעופה בן גוריון** loses its only linked project (`מתע"ן נתב"ג`, uid 7032): 33.33 % to 0 %,
+  not urgent in both. The project was linked through the hexagon of the East stop (node 524002).
+- **צומת בילו/בית חולים קפלן** keeps 77.78 % (urgent, three projects) in all four versions.
+
+| Hub that leaves the list | Projects | Progress % | Urgency |
+|---|---:|---:|---|
+| כיכר יפה נוף, פתח תקווה | 3 | 60.00 | דחוף |
+| בית חולים בילינסון | 1 | 66.67 | דחוף |
+| לוי אשכול/וולך, קרית אונו | 1 | 66.67 | דחוף |
+| שלמה המלך/נחל גמלא, קרית אונו | 1 | 66.67 | דחוף |
+| תל השומר, אונקולוגיה | 1 | 66.67 | דחוף |
+| צומת נווה סביון | 1 | 66.67 | דחוף |
+| מגדיאל/רמתיים, הוד השרון | 1 | 66.67 | דחוף |
+| תחנת רכבת רמלה-דרום | 1 | 46.67 | לא דחוף |
+
+Two notes for the urgency inputs: the airport needs a row in `hub_link_overrides.csv` for uid 7032, and
+the `group` numbers in `hub_link_overrides.csv` and `hub_selection.csv` change when the network changes
+(the existing link 51007 → 262 is הר חוצבים/הארזים, group 261 without the line; it was re-pointed by hub
+in each run). All hubs side by side: `hub_urgency_comparison.xlsx`.
+
+---
+
 ## What the result does not tell
 
 1. **Demand was not re-modelled.** The "without" run removes the line from the network only. Demand at
@@ -393,5 +434,6 @@ Rows removed: 46 of 5,048 in `All_nodes+lines`, 2 of 270 in `Lines_and_Planned_M
 | `all_hubs_with_vs_without.csv` | every hub: criteria, scores and ranks with and without the line |
 | `east_line_map.png` | the stops and the outcome of each hub group |
 | `strategic_plan_map14_E1.2.png`, `timeline.png` | the source alternative and the dates (A5) |
+| `hub_urgency_comparison.xlsx` | urgency of every hub in the four versions (B6) |
 | `bilu_groups_map.png`, `bilu_merge_scenario.xlsx` | the two Bilu groups, and every hub before and after the merge, with and without the East line (B5) |
 | `East_Line_Impact_Report.docx`, `East_Line_Impact_Report_HE.docx` | the management report, English and Hebrew |

@@ -1,0 +1,11 @@
+ID,LineName,LineName_Correct
+1,4.4_BeeSheva-Rahat_Main,4.4_Bee'rSheva-Rahat_Main
+2,4.4_Rahat-BeeSheva_Main,4.4_Rahat-Bee'rSheva_Main
+3,4.5_BeeSheva-Rahat, 4.5_Bee'rSheva-Rahat
+4,4.5_Rahat-BeeSheva,4.5_Rahat-Bee'rSheva
+5,\4.2_LRT_BRS-Shoket\,4.2_LRT_BRS-Shoket
+6,\4.2_LRT_Shoket-BRS\, 4.2_LRT_Shoket-BRS
+7,\4.3_Ofakim-TelSheva\,4.3_Ofakim-TelSheva
+8,\4.3_TelSheva-Ofakim\, 4.3_TelSheva-Ofakim
+9,\4.1_Arad-BS\,4.1_Arad-BS
+10,\4.1_BS-Arad\, 4.1_BS-Arad

@@ -1176,7 +1176,7 @@ hubs compare OUT_A OUT_B                 # inputs, settings, hubs, scores and ra
 hubs compare-network --run OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE] [--tod-gpkg FILE] [--out DIR] [--config compare.yaml] [--set key=value]   # run vs the network of מנהל התכנון; see docs/NETWORK_COMPARISON.md
 python scripts/build_missing_map.py --compare-dir CMP --run-dir OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE] [--leaflet-dir DIR] [--out-dir DIR] [--run-note TEXT]   # one-page map of the lines and hubs missing on either side, with verdicts; see docs/NETWORK_COMPARISON.md
 python scripts/export_shapefiles.py --run-dir OUT [--lines-file FILE] [--out-dir DIR] [--version NAME] [--no-zip]   # the run's hubs (with type) and lines as shapefiles + zips; see docs/EXPORT_SHAPEFILES.md
-python scripts/build_nodes_map.py --input-dir DIR --out-dir OUT [--title TEXT] [--tolerance-m M]   # map + CSV of every node with its line names and modes, from the inputs alone
+python scripts/build_nodes_map.py --input-dir DIR --out-dir OUT [--run-dir RUN] [--title TEXT] [--tolerance-m M]   # map (H3 hexagons with --run-dir) + CSV of every node with its line names and modes, from the inputs alone
 hubs runs DIR                            # list the run versions under a directory
 hubs serve [--root DIR]                  # local web page: choose folders, validate, run, compare versions (docs/GUI.md)
 hubs show-config --defaults              # every parameter as YAML

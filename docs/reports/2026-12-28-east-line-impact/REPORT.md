@@ -1,0 +1,278 @@
+# The East-N / East-S line: where it came from and what it did to the hubs
+
+**Date:** 2026-12-28 · **Data:** `data/DataPack_V1.1` · **Code:** `a42d363` · **Runs:** `hubs run` with the line and without it, same code, same settings, same seed
+
+---
+
+## The misconception
+
+> "One wrong line touches only the hubs on its route. Take it out and those few hubs lose a line."
+
+It is not so. `East-N` / `East-S` has 26 stops, but taking it out changes **123 of the 165 hubs**:
+
+| | With the line | Without the line |
+|---|---|---|
+| Hubs exported | 165 | 157 |
+| ארצי (National) | 16 | 15 |
+| מטרופוליני (Metropolitan) | 83 | 75 |
+| עירוני (Local) | 39 | 39 |
+| Not Hub (eligible, fewer than 3 lines) | 27 | 28 |
+| Hubs that disappear | | 8 |
+| Hubs that change tier | | 2 |
+| Hubs whose score changes | | 115 of the 157 that remain |
+| Hubs whose tier-aware rank changes | | 70 of the 157 that remain |
+
+Two reasons. The line gave a second mode to stops that otherwise have only Metro, so it *created* hubs.
+And every score is normalised within its tier, so when hubs enter or leave a tier, every other hub of
+that tier is rescaled.
+
+The report follows two threads and switches between them: **A**, where the line came from, and
+**B**, what it did.
+
+---
+
+## A1. What is this line?
+
+It is the **רק"ל מזרחי** (Eastern LRT), **צומת רעננה ↔ צומת בילו**, coded in the Tel Aviv model.
+
+| Clue | Where it is | What it says |
+|---|---|---|
+| Name and mode | `Lines_and_Planned_Mode_V1.1.csv`, rows `East-N`, `East-S` | `Mode_Planned = LRT`, `Line_Name = רק"ל מזרחי`, `Line_Description = צומת רעננה-צומת בילו` / `צומת בילו-צומת רעננה`, `Area = Tel Aviv` |
+| Display name | `linesNames_noDuplicates_V1.1.csv` | `צומת רעננה-צומת בילו (רק"ל)` and the reverse |
+| Route | `Routes_and_Nodes_V1.1.xlsx`, sheets `TelAviv` and `All` | `East-N` 22 stops, `East-S` 24 stops, model mode code `n`, all `IsStop = 1` |
+| Network rows | `All_nodes+lines_V1.1.csv` | 46 rows, 26 different nodes, about 38 km (north end near Kfar Saba, south end at צומת בילו) |
+| Demand | `Nodes_w_results_V1.1.xlsx`, sheet `Daily_5087` | all 26 nodes carry 2050 demand in **Tel Aviv model scenario 5087**; 13 of them also appear in `Daily_5093` (Ashdod-Ashkelon model) |
+
+The route, north to south: Kfar Saba (ויצמן) → Hod HaSharon (רמתיים) → Kiryat Arye rail station →
+Petah Tikva (גיסין, בילינסון, יפה נוף) → Kiryat Ono → תל השומר → נווה סביון → נמל התעופה בן גוריון →
+Lod (אבא הלל סילבר, קניון לוד) → Ramla (rail station, רמלה-דרום) → צומת בילו / קפלן.
+
+![Stops of the line and the outcome of each hub group](east_line_map.png)
+
+The input files do not name a statutory plan (no תת"ל or תמ"א number, no source field) for this line.
+The only origin they give is the model: Tel Aviv model, scenario 5087.
+
+---
+
+## B1. Which hubs does the line touch?
+
+The 26 stops fall in **26 hub groups**. The stop numbers are those of the map.
+
+| Outcome when the line is removed | Groups | Stops |
+|---|---|---|
+| Hub lost (no longer eligible) | 8 | 2, 8, 9, 10, 11, 12, 13, 23 |
+| Hub changes tier | 2 | 16 (airport), 26 (Bilu) |
+| Hub stays, score and rank change | 9 | 1, 3, 6, 7, 17, 18, 19, 20, 21 |
+| Was never a hub (the line was its only mode) | 7 | 4, 5, 14, 15, 22, 24, 25 |
+
+Full detail per stop (node, other lines at the node, demand, lines, modes, type, score, rank, before
+and after) is in [`east_line_stops_and_hubs.csv`](east_line_stops_and_hubs.csv).
+
+---
+
+## A2. Was the line meant to be in the data?
+
+**No, and the data pack says so itself.** In `Routes_and_Nodes_V1.1.xlsx` every row of `East-N` and
+`East-S` has **`Include = 0`**, in the `TelAviv` sheet and in the `All` sheet.
+
+The flag was not applied when `All_nodes+lines_V1.1.csv` was built from the routes (the file is built
+in GIS), and nothing after that reads it:
+
+- `hubs run` reads `All_nodes+lines` and `Lines_and_Planned_Mode` only. `Routes_and_Nodes` is listed as
+  an optional input but the `Include` column is not used anywhere in `src/pipeline/`.
+- The line is not new. It is already in `grouped_hubs_ready_for_scoring_21082025.csv` on the legacy
+  notebook branch, so it has been in every result since at least **August 2025**, including the
+  June 2026 results.
+
+Two more signs that the coding of the line is a draft:
+
+- The two directions are not mirror images. `East-S` has 4 stops that `East-N` does not have
+  (521039, 523012, 515087, 525088) and `East-N` has 2 that `East-S` does not (521072, 525212).
+- The first stop of `East-S` uses node number **521039**, which is the Ra'anana Metro M1 station
+  2.4 km to the north-west. The run report already flags it ("2 positions 2453 m apart"). See B3.
+
+---
+
+## B2. Which hubs disappear, and why?
+
+All eight are in the Tel Aviv area and all were מטרופוליני. Seven are Metro stops (M1 or M3) where the
+East line was the only second mode. Without it they have one mode and fail the "at least 2 modes" rule.
+The eighth, רמלה-דרום, is left with suburban rail only.
+
+| Stop | Hub | Demand | Lines with → without | Modes left | Score with | Rank with (of 58) | Reason |
+|---|---|---|---|---|---|---|---|
+| 9 | כיכר יפה נוף, פתח תקווה | 304,236 | 5 → 4 | Metro | 3.20 | 20 | single mode |
+| 23 | תחנת רכבת רמלה-דרום | 13,857 | 6 → 4 | Suburban Rail | 2.91 | 25 | single mode, rail only |
+| 8 | בית חולים בילינסון | 66,308 | 4 → 2 | Metro | 2.84 | 27 | single mode |
+| 10 | לוי אשכול/וולך, קרית אונו | 55,506 | 4 → 2 | Metro | 2.48 | 33 | single mode |
+| 2 | מגדיאל/רמתיים, הוד השרון | 55,885 | 4 → 2 | Metro | 2.39 | 35 | single mode |
+| 12 | תל השומר, אונקולוגיה | 43,262 | 4 → 2 | Metro | 2.37 | 37 | single mode |
+| 13 | צומת נווה סביון | 44,050 | 4 → 2 | Metro | 2.30 | 39 | single mode |
+| 11 | שלמה המלך/נחל גמלא, קרית אונו | 11,866 | 4 → 2 | Metro | 1.72 | 54 | single mode |
+
+Note the first row: כיכר יפה נוף has the **highest demand of the whole Metropolitan tier**. Its exit
+matters for everybody else in the tier (B4).
+
+---
+
+## A3. Is the line in the demand numbers too?
+
+Yes, and removing it from the network does not remove it from the demand.
+
+- `Daily_5087` is a result of a model scenario that *includes* the line. Nodes shared with Metro, BRT
+  or rail keep their full demand in the run without the line, including whatever part was East
+  boardings, alightings and transfers. Only a new model run without the line can correct that.
+- 10 of the 26 nodes are served by the East line alone. When the line goes, these nodes leave the
+  network and their demand leaves with them: **180,375 passengers/day**, of which 127,654 are transfers.
+
+Two of those ten nodes sit inside real hubs, and carry most of the hub's demand:
+
+| Node | Hub | Node demand | of which transfers | Hub demand with → without |
+|---|---|---|---|---|
+| 524002 | נמל התעופה בן גוריון | 87,472 | 83,650 | 137,308 → 49,836 |
+| 525212 | צומת בילו/בית חולים קפלן | 46,706 | 41,892 | 115,932 → 69,227 |
+
+A node where 96% of the demand is transfers is an interchange with *other* services in the model, not
+only an East line stop. So part of what is lost here is probably real airport and Bilu demand that was
+simply recorded on the East node.
+
+---
+
+## B3. Which hubs change tier or change a lot?
+
+**נמל התעופה בן גוריון: ארצי → מטרופוליני.** Without node 524002 the hub has only the rail node 400415
+with 49,836 passengers/day, **164 below the 50,000 national threshold**. It also loses its only
+non-rail mode. It moves from last of 16 National hubs (score 1.97) to rank 24 of 50 Metropolitan hubs in
+the Tel Aviv area (score 2.96). This is a threshold result built on the demand problem of A3, so it
+should be decided by a person, not left to the run (see "Manual demand overrides").
+
+**צומת בילו/בית חולים קפלן: מטרופוליני → Not Hub.** Its three nodes carry one line each: `M1-RE-RA`,
+`East-N` and `RH-GY1`. Without `East-N` it has 2 lines, below the 3-line minimum. It was rank 4 of 58
+Metropolitan hubs in the Tel Aviv area (score 4.39); it becomes rank 1 of the 28 "Not Hub" rows. Its
+third line, `RH-GY1`, is also marked `Include = 0` (see Open points).
+
+**ויצמן/טשרניחובסקי, כפר סבא: demand 137,618 → 16,811, rank 5 → 17.** This hub stays, but it was
+inflated by the node-number error of A2. `East-S` placed node 521039 next to this hub, and the node's
+demand in the model (about 119,000, the Ra'anana Metro station) was counted here as well as at the
+real station. With the line gone the hub shows its own demand, loses its LRT bridge to one small node
+(511162, now a separate group) and gets a new `hub_id` because its node set changed.
+
+**The other eight hubs that stay** lose 2 line-directions each (1 where only `East-S` stops) and with
+them part of the service score:
+
+| Stop | Hub | Tier | Lines with → without | Service norm with → without | Score with → without | Rank with → without |
+|---|---|---|---|---|---|---|
+| 6 | תחנת רכבת קרית אריה | מטרופוליני | 8 → 6 | 2.87 → 2.27 | 4.12 → 4.08 | 8 → 6 |
+| 7 | גיסין/משה דיין, פתח תקווה | מטרופוליני | 8 → 6 | 2.51 → 1.77 | 3.40 → 3.33 | 15 → 15 |
+| 21 | תחנת רכבת רמלה | ארצי | 14 → 12 | 2.56 → 1.97 | 2.64 → 2.51 | 15 → 15 |
+| 20 | שדרות ירושלים/הרמ"א, רמלה | מטרופוליני | 10 → 8 | 4.55 → 3.64 | 2.56 → 2.41 | 31 → 29 |
+| 18 | אבא הלל סילבר/מבצע יונתן | מטרופוליני | 10 → 8 | 2.99 → 2.21 | 2.52 → 2.41 | 32 → 30 |
+| 19 | קניון לוד | מטרופוליני | 6 → 4 | 2.03 → 1.33 | 2.37 → 2.28 | 36 → 33 |
+| 3 | ירקונה/רמתיים, הוד השרון | מטרופוליני | 5 → 3 | 1.73 → 1.05 | 1.94 → 1.83 | 44 → 41 |
+| 17 | אבא הלל סילבר/נדא, לוד | מטרופוליני | 7 → 6 | 3.14 → 2.65 | 1.83 → 1.74 | 47 → 46 |
+
+Their scores go down but their ranks go up or stay, because eight hubs above or around them left.
+ירקונה/רמתיים is left with exactly 3 lines, the minimum for a tier.
+
+---
+
+## A4. What about the manual demand overrides?
+
+Checked, in both runs.
+
+- The run reads overrides from a file named exactly `manual_demand_updates.csv`. The data pack's file is
+  called `manual_demand_updates_V1.1.csv`, so it is **not picked up**; the run falls back to
+  `data/reference/manual_demand_updates.csv` (6 rows: Moshe Dayan, Netanya Sapir, Beit Yehoshua rail and
+  LRT, Shefaim, Netanya).
+- The pack's file adds two rows that the reference file does not have: Modiin Merkaz 400470 (40,628 / 0)
+  and Modiin West 400460 (41,000 / 12,133). Both runs in this report were made **with all 8 rows**.
+- Adding the two Modiin rows changes the demand of two groups, but both are rail-only and not eligible,
+  so the exported workbook is identical with and without them, in both scenarios.
+- No override node is on the East line and none is in a hub group the line touches. The overrides
+  therefore neither hide nor add to the East effect.
+- There is no override for the airport (rail node 400415) or for Bilu. If the 87,472 passengers of the
+  airport's East node are real airport demand, an override row for 400415 is the existing tool to keep
+  the hub ארצי after the line is removed.
+
+---
+
+## B4. How does the line reach hubs it never touches?
+
+146 hubs have no East stop. Of these, **104 change score and 61 change rank**.
+
+| Tier | Hubs not on the line | Score changed | Score change (min / median / max) | Rank changed | Why |
+|---|---|---|---|---|---|
+| מטרופוליני | 66 | 65 | 0.00 / +0.04 / +0.09 | 37 | כיכר יפה נוף (304,236) was the tier's maximum demand; when it leaves, the demand scale is re-anchored on 247,940 and everybody's demand score rises. The airport joins the tier |
+| ארצי | 14 | 13 | −0.02 / −0.01 / 0.00 | 0 | the airport was the tier's minimum for population and jobs; when it leaves, that scale shifts slightly |
+| Not Hub | 27 | 26 | −0.28 / −0.10 / 0.00 | 24 | Bilu joins with 69,227 passengers, almost double the previous maximum (37,030); everybody's demand score falls |
+| עירוני | 39 | 0 | 0 | 0 | no hub entered or left the tier |
+
+For the ranks (`RankByHubTypeMetro`):
+
+- **Metropolitan, Tel Aviv area (41 hubs not on the line):** 35 move up, by 4.5 places on average over the 41
+  and up to 10, mostly because eight hubs left the list; the 6 others keep their rank. The order among them also changes in 8 positions;
+  for example אבא אבן/נעמי שמר, הרצליה goes from 18 to 13 and passes תחנת רכבת משה דיין (17 → 14).
+- **Metropolitan, Jerusalem area:** one swap, קרית מנחם 9 → 8 and כיכר דניה 8 → 9. A line in the Tel
+  Aviv area reorders two hubs in Jerusalem, because the tier is normalised nationally.
+- **National:** no rank changes among the 15 that remain.
+- **Not Hub:** צומת השרון loses first place to Bilu.
+
+The score changes of untouched hubs are small (under 0.1 for the three scored tiers). The larger effect
+is on the list itself: who is on it and in which tier.
+
+Every hub, with every score and rank before and after, is in
+[`all_hubs_with_vs_without.csv`](all_hubs_with_vs_without.csv) (written by `hubs compare`).
+
+---
+
+## What the result does not tell
+
+1. **Demand was not re-modelled.** The "without" run removes the line from the network only. Demand at
+   shared nodes still comes from a scenario that has the line (A3).
+2. **The airport's change of tier rests on 164 passengers** and on the loss of a node that is 96%
+   transfers. Treat it as an open decision.
+3. **Not checked against the network of מנהל התכנון.** `MT_Network.gpkg` is not in the repository, so
+   `hubs compare-network` was not run for this line.
+4. **The inputs name no plan** for the line beyond the model and scenario.
+
+## Open points for a decision
+
+1. **Remove the line at the source.** Delete the 46 rows from `All_nodes+lines`, the 2 rows from
+   `Lines_and_Planned_Mode` and the 2 rows from `linesNames_noDuplicates`, or better, apply `Include`
+   when `All_nodes+lines` is built so the flag cannot be missed again.
+2. **Other lines with `Include = 0` are also in the network.** `LRT-L1` / `LRT-L2` (25 rows each, touch
+   4 exported hubs), `RH-GY1` / `RH-GY2` (25 and 4 rows, touch 2 exported hubs, one of them Bilu), and
+   the Haifa lines `m0610a`, `m0620a`, `m0810a`, `m0820a`, `m0910a`, `m0920a`. I did not test these;
+   `Include = 0` may mean something else for them (the Haifa lines have their own demand sheet).
+3. **The airport.** Decide whether its demand should be overridden on node 400415.
+4. **Node 521039.** Even if the line stays out, the wrong node number in the `East-S` route should be
+   corrected in `Routes_and_Nodes`.
+5. **`manual_demand_updates_V1.1.csv`.** Rename it to `manual_demand_updates.csv` (and merge it with the
+   reference rows) if the two Modiin rows are meant to apply; today the file is ignored.
+
+## How the comparison was made
+
+```bash
+# input copy without the line (byte-wise filter, the files stay Windows-1255)
+cp -r data/DataPack_V1.1 in_noeast
+for f in All_nodes+lines_V1.1.csv Lines_and_Planned_Mode_V1.1.csv linesNames_noDuplicates_V1.1.csv; do
+  LC_ALL=C grep -v -E '(^|,)East-[NS],' "data/DataPack_V1.1/$f" > "in_noeast/$f"
+done
+# manual_demand_updates.csv = the 6 reference rows + the 2 Modiin rows, placed in both input folders
+
+hubs run --input-dir data/DataPack_V1.1 --output-dir run_base   --version base
+hubs run --input-dir in_noeast          --output-dir run_noeast --version no_east
+hubs compare run_base run_noeast
+```
+
+Rows removed: 46 of 5,048 in `All_nodes+lines`, 2 of 270 in `Lines_and_Planned_Mode`, 2 of 207 in
+`linesNames_noDuplicates`. Hexagons 1,297 → 1,287; groups 1,059 → 1,053; eligible groups 165 → 157.
+
+## Files
+
+| File | Content |
+|---|---|
+| `REPORT.md` | this report |
+| `east_line_stops_and_hubs.csv` | the 26 stops: node, position, other lines, model demand, and the hub group before and after |
+| `all_hubs_with_vs_without.csv` | every hub: criteria, scores and ranks with and without the line |
+| `east_line_map.png` | the stops and the outcome of each hub group |

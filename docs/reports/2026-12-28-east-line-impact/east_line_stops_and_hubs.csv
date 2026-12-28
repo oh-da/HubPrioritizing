@@ -1,0 +1,27 @@
+﻿stop,node,directions,x_itm,y_itm,other_lines_at_node,node_demand_5087,node_transfers_5087,hub_name,group_with,lines_with,lines_without,modes_with,modes_without,demand_with,demand_without,eligible_with,eligible_without,exclusion_reason,type_with,type_without,score_with,score_without,rank_with,rank_without,outcome
+1,521039,S,190180,676056,M1-RA-RE;M1-RE-RA,119153,105286,"ויצמן/טשרניחובסקי, כפר סבא",95,5,4.0,Metro;BRT;LRT,Metro;BRT;LRT,137618,16811.0,True,True,,מטרופוליני,מטרופוליני,4.3306514769653965,3.2638277998711613,5.0,17.0,"hub kept, score changed"
+2,521071,N+S,190212,673771,M1-KS-LOD;M1-LOD-KS,55885,17991,"מגדיאל/רמתיים, הוד השרון",118,4,2.0,LRT;Metro,Metro,55885,55885.0,True,False,single mode,מטרופוליני,-,2.386900929244527,,35.0,,hub lost
+3,525203,N+S,190205,672449,M1-KS-LOD;M1-LOD-KS;Yelw-S,21543,19389,"ירקונה/רמתיים, הוד השרון",119,5,3.0,BRT;LRT;Metro,BRT;Metro,21543,21543.0,True,True,,מטרופוליני,מטרופוליני,1.937253478468124,1.8344023334181443,44.0,41.0,"hub kept, score changed"
+4,525204,N+S,190457,671051,,9151,0,,122,2,,LRT,,9151,,False,,single mode,-,-,,,,,never a hub
+5,525205,N+S,188447,669378,,70,0,,125,2,,LRT,,70,,False,,demand < min;single mode,-,-,,,,,never a hub
+6,523015,N+S,187226,667999,Me03-L;Me03-R,93190,90119,תחנת רכבת קרית אריה,471,8,6.0,Suburban Rail;LRT;Metro,Suburban Rail;LRT;Metro,123946,123946.0,True,True,,מטרופוליני,מטרופוליני,4.12417517208751,4.078355586873135,8.0,6.0,"hub kept, score changed"
+7,523022,N+S,187065,666964,Me03-L;Me03-R,89742,69257,"גיסין/משה דיין, פתח תקווה",634,8,6.0,LRT;Metro;BRT,Metro;BRT,157787,157787.0,True,True,,מטרופוליני,מטרופוליני,3.396403060175985,3.3281937626850566,15.0,15.0,"hub kept, score changed"
+8,523014,N+S,187491,666222,Me03-L;Me03-R,66308,47930,בית חולים בילינסון,456,4,2.0,LRT;Metro,Metro,66308,66308.0,True,False,single mode,מטרופוליני,-,2.843127019509313,,27.0,,hub lost
+9,523012,S,186924,664442,Me03-L;Me03-R,148204,142231,"כיכר יפה נוף, פתח תקווה",457,5,4.0,Metro;LRT,Metro,304236,304236.0,True,False,single mode,מטרופוליני,-,3.203531946962577,,20.0,,hub lost
+10,523025,N+S,187241,663060,Me03-L;Me03-R,55506,33621,"לוי אשכול/וולך, קרית אונו",473,4,2.0,LRT;Metro,Metro,55506,55506.0,True,False,single mode,מטרופוליני,-,2.475058245537869,,33.0,,hub lost
+11,523024,N+S,186463,662301,Me03-L;Me03-R,11866,4143,"שלמה המלך/נחל גמלא, קרית אונו",474,4,2.0,LRT;Metro,Metro,11866,11866.0,True,False,single mode,מטרופוליני,-,1.7199860140204497,,54.0,,hub lost
+12,523023,N+S,185619,661445,Me03-L;Me03-R,43262,5781,"תל השומר, אונקולוגיה",724,4,2.0,LRT;Metro,Metro,43262,43262.0,True,False,single mode,מטרופוליני,-,2.370336077062349,,37.0,,hub lost
+13,523010,N+S,186344,660087,Me03-L;Me03-R,44050,27365,צומת נווה סביון,721,4,2.0,LRT;Metro,Metro,44050,44050.0,True,False,single mode,מטרופוליני,-,2.3006342806331355,,39.0,,hub lost
+14,521072,N,186003,659296,,3619,1566,,722,1,,LRT,,3619,,False,,single mode,-,-,,,,,never a hub
+15,515087,S,186002,658877,,3857,76,,497,1,,LRT,,3857,,False,,single mode,-,-,,,,,never a hub
+16,524002,N+S,187757,656530,,87472,83650,נמל התעופה בן גוריון,503,14,12.0,HighSpeed Rail;Interurban Rail;Suburban Rail;LRT,HighSpeed Rail;Interurban Rail;Suburban Rail,137308,49836.0,True,True,,ארצי,מטרופוליני,1.974842092899808,2.955731333840857,16.0,24.0,tier changed
+17,525088,S,190583,652232,M1-KS-LOD;M1-LOD-KS,5737,535,"אבא הלל סילבר/נדא, לוד",333,7,6.0,BRT;LRT;Metro,BRT;Metro,6551,6551.0,True,True,,מטרופוליני,מטרופוליני,1.8344244621802035,1.740272620397553,47.0,46.0,"hub kept, score changed"
+18,521078,N+S,190425,651668,M1-KS-LOD;M1-LOD-KS;Yelw-N;Yelw-S,29314,15598,אבא הלל סילבר/מבצע יונתן,332,10,8.0,BRT;LRT;Metro,BRT;Metro,29675,29675.0,True,True,,מטרופוליני,מטרופוליני,2.522950418156552,2.406643302417567,32.0,30.0,"hub kept, score changed"
+19,521043,N+S,189875,650357,M1-KS-LOD;M1-LOD-KS;Yelw-N;Yelw-S,41727,13994,קניון לוד,335,6,4.0,BRT;LRT;Metro,BRT;Metro,41727,41727.0,True,True,,מטרופוליני,מטרופוליני,2.372408097822044,2.280370221333552,36.0,33.0,"hub kept, score changed"
+20,521044,N+S,189325,649492,M1-KS-LOD;M1-LOD-KS;Yelw-N,20093,2446,"שדרות ירושלים/הרמ""א, רמלה",344,10,8.0,BRT;Metro;LRT,BRT;Metro,22877,22877.0,True,True,,מטרופוליני,מטרופוליני,2.5624220203869976,2.4137163817963505,31.0,29.0,"hub kept, score changed"
+21,521045,N+S,188418,648407,M1-KS-LOD;M1-LOD-KS;Yelw-N;Yelw-S,45129,35184,תחנת רכבת רמלה,346,14,12.0,Interurban Rail;Suburban Rail;BRT;LRT;Metro,Interurban Rail;Suburban Rail;BRT;Metro,58013,58013.0,True,True,,ארצי,ארצי,2.641622197579262,2.507789882491863,15.0,15.0,"hub kept, score changed"
+22,525208,N+S,187767,647839,,11856,50,,318,2,,LRT,,11856,,False,,single mode,-,-,,,,,never a hub
+23,525209,N+S,187010,647192,,818,37,תחנת רכבת רמלה-דרום,317,6,4.0,LRT;Suburban Rail,Suburban Rail,13857,13039.0,True,False,single mode;rail only,מטרופוליני,-,2.910397239983133,,25.0,,hub lost
+24,525210,N+S,184312,644797,,4705,0,,316,2,,LRT,,4705,,False,,single mode,-,-,,,,,never a hub
+25,525211,N+S,183545,643582,,12120,383,,357,2,,LRT,,12120,,False,,single mode,-,-,,,,,never a hub
+26,525212,N,182872,641934,,46706,41892,צומת בילו/בית חולים קפלן,360,3,2.0,LRT;BRT;Metro,BRT;Metro,115932,69227.0,True,True,,מטרופוליני,Not Hub,4.393896521736654,6.857897572771111,4.0,1.0,tier changed

@@ -1,6 +1,6 @@
 """Map of every network node with its line names and planned mode, from the run inputs.
 
-    python scripts/build_nodes_map.py --input-dir DIR --out-dir OUT
+    python scripts/build_nodes_map.py --input-dir DIR --out-dir OUT [--run-dir RUN]
 
 Reads the node x line file and ``Lines_and_Planned_Mode_*.csv`` of ``--input-dir`` (plus the
 Hebrew line names and name corrections when present); no pipeline run is needed. Writes to
@@ -12,6 +12,10 @@ Hebrew line names and name corrections when present); no pipeline run is needed.
 
 A node whose rows are more than ``--tolerance-m`` apart is drawn at each of its positions
 with a black ring.
+
+``--run-dir`` (the output folder of ``hubs run``) adds an overlay of the H3 hexagons that hold
+nodes, with the group and hub id of each as tooltip. It reads ``network_nodes.csv`` and
+``hub_groups_all.csv``, so the numbers are those of that run.
 """
 
 from __future__ import annotations
@@ -23,12 +27,15 @@ import sys
 from pathlib import Path
 
 import geopandas as gpd
+import h3
 import pandas as pd
+from pyproj import Transformer
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from src.compare.map_assets import LEAFLET_CSS, LEAFLET_JS  # noqa: E402
+from src.config import H3_RESOLUTION  # noqa: E402
 from src.pipeline.inputs import discover_inputs, read_csv_auto  # noqa: E402
 
 HTML_NAME = "nodes_map.html"
@@ -52,15 +59,16 @@ PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <style>
 html,body,#map{height:100%;margin:0;font:13px system-ui,sans-serif;color:#1a1a19}
 #panel{position:absolute;z-index:1000;top:10px;right:10px;width:250px;background:#fcfcfb;border:1px solid #ddd;border-radius:8px;padding:10px 12px;box-shadow:0 2px 8px #0002}
-#panel h1{font-size:14px;margin:0 0 6px}label{display:flex;gap:6px;align-items:center;margin:3px 0}
+#panel label[hidden]{display:none}#panel h1{font-size:14px;margin:0 0 6px}label{display:flex;gap:6px;align-items:center;margin:3px 0}
 i{width:10px;height:10px;border-radius:50%;display:inline-block}input[type=search]{width:100%;box-sizing:border-box;margin-top:8px;padding:5px}
 .muted{color:#6b6a66;font-size:12px}.pop{max-height:240px;overflow:auto;min-width:220px}.pop div{margin-top:6px}
 </style></head><body><div id="map"></div>
-<div id="panel"><h1>__TITLE__</h1><div id="modes"></div>
+<div id="panel"><h1>__TITLE__</h1><div id="modes"></div><label id="hexrow"><input type="checkbox" id="hex" checked>H3 hexagons (group, hub id)</label>
 <input type="search" id="q" placeholder="node number, line ID or name"><div class="muted" id="count"></div>
 <div class="muted">Larger dot: 2 or more lines. Black ring: node has conflicting coordinates. Colour: heaviest selected mode at the node.</div></div>
 <script>
 const P=__DATA__;
+const H=__HEXES__;
 const G=__GROUPS__;
 const gi=m=>G.findIndex(g=>g[2].includes(m));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -73,7 +81,8 @@ G.forEach((g,i)=>box.insertAdjacentHTML("beforeend",`<label><input type="checkbo
 function draw(zoom){
  layer.clearLayers();
  const on=new Set([...box.querySelectorAll("input:checked")].map(e=>+e.value)),s=q.value.trim().toLowerCase();
- const shown=[];
+ const shown=[],seen=new Set();
+ const hexLayer=L.layerGroup().addTo(layer);  // added first, so the nodes are drawn above
  for(const [node,lat,lon,lines,bad] of P){
   const ls=lines.filter(l=>on.has(gi(l[4])));
   if(!ls.length||(s&&!(String(node)===s||ls.some(l=>(l[0]+" "+l[1]+" "+l[2]+" "+l[3]).toLowerCase().includes(s)))))continue;
@@ -83,12 +92,20 @@ function draw(zoom){
    `<div><b>${esc(l[1]||l[0])}</b> · ${esc(l[4])}<br><span class="muted">${esc(l[0])}</span><br><span dir="auto">${esc(l[2]||l[3])}</span></div>`).join("")+"</div>";
   L.circleMarker([lat,lon],{radius:ls.length>1?6:4,weight:bad?3:1,color:bad?"#000":"#fff",fillColor:G[top][1],fillOpacity:.95})
    .bindTooltip(tip).bindPopup(pop).addTo(layer);
-  shown.push([lat,lon]);
+  shown.push([lat,lon]);seen.add(node);
+ }
+ if(document.getElementById("hex").checked)for(const [ring,group,hub,name,type,ok,nodes] of H){
+  if(!nodes.some(n=>seen.has(n)))continue;
+  const tip=`<b>Group ${group}</b><br>Hub ID ${esc(hub)}`+(name?`<br><span dir="auto">${esc(name)}</span>`:"");
+  const pop=`<div class="pop">${tip}<br>${ok?esc(type):"not eligible"}<br><span class="muted">Nodes: ${nodes.join(", ")}</span></div>`;
+  L.polygon(ring,{color:ok?"#0b0b0b":"#6b6a66",weight:ok?2:1,fillColor:ok?"#0b0b0b":"#6b6a66",fillOpacity:ok?.18:.08})
+   .bindTooltip(tip,{sticky:true}).bindPopup(pop).addTo(hexLayer);
  }
  document.getElementById("count").textContent=`${shown.length} points shown`;
  if(zoom&&shown.length)map.fitBounds(shown,{maxZoom:15,padding:[30,30]});
 }
-box.onchange=()=>draw(false);q.oninput=()=>draw(q.value.trim().length>1);
+box.onchange=()=>draw(false);document.getElementById("hex").onchange=()=>draw(false);
+if(!H.length)document.getElementById("hexrow").hidden=true;q.oninput=()=>draw(q.value.trim().length>1);
 draw(true);
 </script></body></html>"""
 
@@ -166,13 +183,45 @@ def map_points(table: pd.DataFrame, conflicting: dict[int, float]) -> list:
     return out
 
 
-def render(points: list, title: str) -> str:
+def load_hexes(run_dir: Path) -> list:
+    """[ring, group, hub_id, name, type, eligible, nodes] for every hexagon holding a node."""
+    frames = {}
+    for name, columns in (("network_nodes.csv", ("node", "x_itm", "y_itm", "group", "hub_id")),
+                          ("hub_groups_all.csv", ("group", "HubNameHE", "HubType", "eligible"))):
+        path = run_dir / name
+        if not path.exists():
+            raise ValueError(f"no {name} in {run_dir}; give the output folder of `hubs run`")
+        frame = read_csv_auto(path)[0]
+        missing = [c for c in columns if c not in frame.columns]
+        if missing:
+            raise ValueError(f"{name} is missing columns {missing}")
+        frames[name] = frame
+    nodes, groups = frames["network_nodes.csv"], frames["hub_groups_all.csv"]
+    # the run's node positions give the run's own cells back
+    to_wgs = Transformer.from_crs(2039, 4326, always_xy=True)
+    lon, lat = to_wgs.transform(nodes.x_itm.to_numpy(), nodes.y_itm.to_numpy())
+    nodes["cell"] = [h3.latlng_to_cell(a, o, H3_RESOLUTION) for a, o in zip(lat, lon)]
+    info = groups.set_index("group")
+    out = []
+    for (group, cell), rows in nodes.groupby(["group", "cell"]):
+        row = info.loc[group]
+        ring = [[round(a, 6), round(o, 6)] for a, o in h3.cell_to_boundary(cell)]
+        out.append([ring, int(group), str(rows.hub_id.iloc[0]),
+                    "" if pd.isna(row.HubNameHE) else str(row.HubNameHE),
+                    "" if pd.isna(row.HubType) else str(row.HubType),
+                    int(str(row.eligible).lower() == "true"),
+                    sorted(int(n) for n in rows.node.unique())])
+    return out
+
+
+def render(points: list, title: str, hexes: list) -> str:
     def js(value) -> str:
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
     page = PAGE
     for key, value in {"__TITLE__": html.escape(title), "__CSS__": LEAFLET_CSS,
-                       "__JS__": LEAFLET_JS, "__GROUPS__": js(MODE_GROUPS)}.items():
+                       "__JS__": LEAFLET_JS, "__GROUPS__": js(MODE_GROUPS),
+                       "__HEXES__": js(hexes)}.items():
         page = page.replace(key, value)
     return page.replace("__DATA__", js(points))  # last: data text is never substituted
 
@@ -182,6 +231,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="build_nodes_map.py", description="Map of the network nodes with line names and modes.")
     parser.add_argument("--input-dir", required=True, help="folder with the run inputs")
     parser.add_argument("--out-dir", required=True, help="folder for the map and the table")
+    parser.add_argument("--run-dir", help="output folder of `hubs run`: adds the H3 hexagon overlay")
     parser.add_argument("--title", help="map title (default: the input folder name)")
     parser.add_argument("--tolerance-m", type=float, default=TOLERANCE_M,
                         help=f"position spread above which a node is flagged (default {TOLERANCE_M:g})")
@@ -193,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
     input_dir, out_dir = Path(args.input_dir), Path(args.out_dir)
     try:
         table = load_table(input_dir)
+        hexes = load_hexes(Path(args.run_dir)) if args.run_dir else []
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -201,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
     table.drop_duplicates(["node", "LINE_ID", "X", "Y"])[TABLE_COLUMNS].to_csv(
         out_dir / CSV_NAME, index=False, encoding="utf-8-sig")
     title = args.title or f"Network nodes, {input_dir.resolve().name}"
-    (out_dir / HTML_NAME).write_text(render(map_points(table, conflicting), title), encoding="utf-8")
+    (out_dir / HTML_NAME).write_text(render(map_points(table, conflicting), title, hexes), encoding="utf-8")
     print(f"{table.node.nunique()} nodes, {table.LINE_ID.nunique()} lines -> {out_dir}")
     for node, spread in conflicting.items():
         print(f"warning: node {node} has positions {spread:.0f} m apart")

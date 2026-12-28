@@ -134,7 +134,7 @@ HubPrioritizing/
 ├── colab/hubs_hatzav_layer.ipynb # the hub layer in the field structure of the חצב GIS platform (docs/HATZAV_LAYER.md)
 ├── scripts/compare_base_layer.py # H3 base layer vs shapefile overlay on one run
 ├── scripts/export_shapefiles.py  # a run's hubs and lines as shapefiles (docs/EXPORT_SHAPEFILES.md)
-├── scripts/build_nodes_map.py    # map and CSV of every network node with its line names and modes
+├── scripts/build_nodes_map.py    # map and CSV of every network node with its line names and modes (+ a run's H3 hexagons)
 ├── scripts/rebuild_demand_by_mode.py # apply the current demand-by-mode rules to an earlier run's workbook
 ├── docs/                         # methodology, inputs, outputs, deviations, the H3 base layer
 ├── pyproject.toml                # package + `hubs` console script

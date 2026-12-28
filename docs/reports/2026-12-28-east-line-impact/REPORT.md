@@ -49,8 +49,9 @@ Lod (אבא הלל סילבר, קניון לוד) → Ramla (rail station, רמ�
 
 ![Stops of the line and the outcome of each hub group](east_line_map.png)
 
-The input files do not name a statutory plan (no תת"ל or תמ"א number, no source field) for this line.
-The only origin they give is the model: Tel Aviv model, scenario 5087.
+The input files themselves do not name a plan for this line (no תת"ל or תמ"א number, no source field);
+they give only the model: Tel Aviv model, scenario 5087. The plan was identified later: it is
+**alternative E1.2 of the Tel Aviv strategic public transport plan** (see A5).
 
 ---
 
@@ -225,6 +226,50 @@ Every hub, with every score and rank before and after, is in
 
 ---
 
+## A5. Which plan does the line come from?
+
+The source was found after the comparison: the **strategic public transport plan for the Tel Aviv
+metropolis, target year 2050** (נתיבי איילון), final report. The line is part of **alternative E1.2,
+"גריד מטרו פרוורי"** (suburban metro grid), map 14 of the report.
+
+![Alternative E1.2, map 14 of the final report](strategic_plan_map14_E1.2.png)
+
+*Alternative E1.2 (map 14). The line is the light-blue "Raanana-Rehovot Metro". Source: נתיבי איילון,
+strategic public transport plan for the Tel Aviv metropolis 2050.*
+
+The report lists it as line (3) of the alternative: "קו מטרו אורכי מזרחי בין רעננה, הוד השרון, החלק
+המזרחי של M3 דרך נתב"ג, לוד ועד רחובות". This matches the line in our data stop by stop: 8 of its 26
+stops are stations of the eastern part of Metro M3 (nodes 523010 to 523025), it passes the airport, Lod
+and Ramla, ends at צומת בילו at the entrance to Rehovot, and in the north runs through Hod HaSharon to
+צומת רעננה.
+
+**The dates.** Our network data was received on **12 March 2024**. The final report is dated
+**12 May 2025** (the PDF file was created on 11 May 2025), 14 months later. It is therefore plausible
+that the data we received was a working network of one alternative, taken while the plan was still
+comparing alternatives, and not the plan's final result. This also explains `Include = 0`.
+
+![Timeline](timeline.png)
+
+**What the final report says about the alternative.**
+
+- E1.2 is an alternative that was tested, not the recommended plan. It adds about 64 km of metro; the
+  recommended plan keeps only the segments of the E alternatives with the highest potential, about
+  32 km of added metro.
+- The report asks to treat even the recommended lines as options for future expansion, not as a plan
+  for implementation.
+- The map of the recommended network (map 16) is schematic; from it I could not confirm whether any
+  part of this line is in the recommended plan.
+
+**Metro or LRT?** The report describes the line as a **metro**. Our data codes it as **LRT**
+(`Mode_Planned = LRT`, "רק"ל מזרחי"). This matters: the seven Metro stations that became hubs (B2) did
+so because the line gave them a second mode. A metro line on metro stations adds no second mode, so
+those seven hubs would not exist even if the line were kept with its correct mode. A possible reason
+for the label: other alternatives in the same report (H, CL, CS, D1.3) include an LRT along Road 40
+between Kfar Saba, Petah Tikva, Lod, Ramla and Rehovot, in almost the same corridor; the stops in our
+data, however, follow the E1.2 metro (the M3 stations and the airport), not Road 40.
+
+---
+
 ## What the result does not tell
 
 1. **Demand was not re-modelled.** The "without" run removes the line from the network only. Demand at
@@ -233,7 +278,8 @@ Every hub, with every score and rank before and after, is in
    transfers. Treat it as an open decision.
 3. **Not checked against the network of מנהל התכנון.** `MT_Network.gpkg` is not in the repository, so
    `hubs compare-network` was not run for this line.
-4. **The inputs name no plan** for the line beyond the model and scenario.
+4. **The link to alternative E1.2 rests on the route and the description** (A5). The input files
+   themselves do not name the plan or the alternative.
 
 ## Open points for a decision
 
@@ -247,7 +293,9 @@ Every hub, with every score and rank before and after, is in
 3. **The airport.** Decide whether its demand should be overridden on node 400415.
 4. **Node 521039.** Even if the line stays out, the wrong node number in the `East-S` route should be
    corrected in `Routes_and_Nodes`.
-5. **`manual_demand_updates_V1.1.csv`.** Rename it to `manual_demand_updates.csv` (and merge it with the
+5. **Ask for the final network of the strategic plan.** Our data predates the final report by
+   14 months; other lines may also differ from the final result.
+6. **`manual_demand_updates_V1.1.csv`.** Rename it to `manual_demand_updates.csv` (and merge it with the
    reference rows) if the two Modiin rows are meant to apply; today the file is ignored.
 
 ## How the comparison was made
@@ -276,3 +324,5 @@ Rows removed: 46 of 5,048 in `All_nodes+lines`, 2 of 270 in `Lines_and_Planned_M
 | `east_line_stops_and_hubs.csv` | the 26 stops: node, position, other lines, model demand, and the hub group before and after |
 | `all_hubs_with_vs_without.csv` | every hub: criteria, scores and ranks with and without the line |
 | `east_line_map.png` | the stops and the outcome of each hub group |
+| `strategic_plan_map14_E1.2.png`, `timeline.png` | the source alternative and the dates (A5) |
+| `East_Line_Impact_Report.docx`, `East_Line_Impact_Report_HE.docx` | the management report, English and Hebrew |

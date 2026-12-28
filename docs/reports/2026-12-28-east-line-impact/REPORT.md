@@ -270,6 +270,56 @@ data, however, follow the E1.2 metro (the M3 stations and the airport), not Road
 
 ---
 
+## B5. Can a merge bring the Bilu hub back?
+
+צומת בילו/קפלן (group 360 in the run with the line) loses its tier without the line (B3). Next to it
+sits group 361, a single stop of the Blue BRT line.
+
+![The two groups at Bilu junction](bilu_groups_map.png)
+
+**Why are they separate?**
+
+- The rule is 120 m (`merge_threshold_m`): hexagons become one hub when their edges are up to 120 m
+  apart. The closest hexagons here (`8a2db0515ca7fff` of group 360, `8a2db0515cf7fff` of group 361)
+  are about 140 m apart (139.9 m measured in EPSG:2039; 137 m by the user's measure).
+- The stops themselves are farther: about 320 m from node 525015 to node 525494, about 390 m to the
+  Metro node 521002.
+- `is_same_group.csv` has four rows, none with these nodes.
+
+Group 361 is one node (525015) of `BluRT1`, the Blue BRT line צומת בילו-צומת חולון, with 1,426
+passengers a day; with one mode it is never a hub on its own.
+
+**What happens if they are merged?** Runs without the East line; the merge is one new row in
+`is_same_group.csv`: `521002, 525494, 525015`.
+
+| Version | Lines at the hub | Demand | Hub type | Score / rank in the Tel Aviv area |
+|---|---|---:|---|---|
+| With the East line (today) | East-N, M1-RE-RA, RH-GY1 (3) | 115,932 | מטרופוליני | 4.39 / 4 of 58 |
+| Without the line | M1-RE-RA, RH-GY1 (2) | 69,227 | Not Hub | - |
+| **Without the line, merged with 361** | **M1-RE-RA, RH-GY1, BluRT1 (3)** | **70,653** | **מטרופוליני** | **4.21 / 6 of 51** |
+| Merged, and RH-GY1/RH-GY2 also removed | M1-RE-RA, BluRT1 (2) | 66,675 | Not Hub | - |
+| Not merged, RH-GY1/RH-GY2 removed | M1-RE-RA (1) | 65,249 | not exported (single mode) | - |
+
+The merge brings Bilu back as a Metropolitan hub. **The condition is RH-GY1:** the merged hub has
+exactly three lines, and RH-GY1 is itself marked `Include = 0`. If it is removed, the merged hub is
+"Not Hub" again; without the merge it would be single-mode and leave the list. One sign that RH-GY1 may
+be a real plan: the project inventory used by the urgency model holds a BRT project "אשדוד לגן יבנה
+לגדרה" (uid 50013, preliminary design) that is linked to this hub.
+
+**Impact on the other hubs** (merged vs not merged, both without the East line;
+`bilu_merge_all_hubs_before_vs_after.csv`):
+
+- The list stays at 157 hubs: 15 ארצי, 76 מטרופוליני (75 before), 39 עירוני, 27 Not Hub (28 before).
+- No score changes in the three tiers. 45 Metropolitan hubs of the Tel Aviv area move down one place.
+- Not Hub: 26 of 27 scores rise (up to +0.28), 24 ranks change; this undoes the distortion of B4.
+- Urgency (HubUrgency model) is unchanged for the hub: 77.78 %, with the same three projects.
+
+**Why not raise the 120 m rule?** With `merge_threshold_m=145` for the whole country the groups fall
+from 1,053 to 983, the exported hubs grow from 157 to 168, 20 hubs change membership, 15 are added and
+4 removed. One row in the manual merge table changes only Bilu.
+
+---
+
 ## What the result does not tell
 
 1. **Demand was not re-modelled.** The "without" run removes the line from the network only. Demand at
@@ -295,7 +345,9 @@ data, however, follow the E1.2 metro (the M3 stations and the airport), not Road
    corrected in `Routes_and_Nodes`.
 5. **Ask for the final network of the strategic plan.** Our data predates the final report by
    14 months; other lines may also differ from the final result.
-6. **`manual_demand_updates_V1.1.csv`.** Rename it to `manual_demand_updates.csv` (and merge it with the
+6. **Merge the two Bilu groups, and decide on RH-GY1** (B5). Add `521002, 525494, 525015` to
+   `is_same_group.csv`; the merge restores the Metropolitan tier only if RH-GY1 stays in the network.
+7. **`manual_demand_updates_V1.1.csv`.** Rename it to `manual_demand_updates.csv` (and merge it with the
    reference rows) if the two Modiin rows are meant to apply; today the file is ignored.
 
 ## How the comparison was made
@@ -325,4 +377,5 @@ Rows removed: 46 of 5,048 in `All_nodes+lines`, 2 of 270 in `Lines_and_Planned_M
 | `all_hubs_with_vs_without.csv` | every hub: criteria, scores and ranks with and without the line |
 | `east_line_map.png` | the stops and the outcome of each hub group |
 | `strategic_plan_map14_E1.2.png`, `timeline.png` | the source alternative and the dates (A5) |
+| `bilu_groups_map.png`, `bilu_merge_all_hubs_before_vs_after.csv` | the two Bilu groups and the effect of merging them (B5) |
 | `East_Line_Impact_Report.docx`, `East_Line_Impact_Report_HE.docx` | the management report, English and Hebrew |

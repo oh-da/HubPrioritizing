@@ -11,7 +11,8 @@ Hebrew line names and name corrections when present); no pipeline run is needed.
 * ``nodes_lines_modes.csv``: one row per node x line with mode, names and position (UTF-8 BOM).
 
 A node whose rows are more than ``--tolerance-m`` apart is drawn at each of its positions
-with a black ring.
+with a black ring. The page has a straight-line measuring tool: click to add points (a click on
+a node snaps to it), with the length of each segment and the total.
 
 ``--run-dir`` (the output folder of ``hubs run``) adds an overlay of the H3 hexagons that hold
 nodes, with the group and hub id of each as tooltip. It reads ``network_nodes.csv`` and
@@ -59,12 +60,17 @@ PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <style>
 html,body,#map{height:100%;margin:0;font:13px system-ui,sans-serif;color:#1a1a19}
 #panel{position:absolute;z-index:1000;top:10px;right:10px;width:250px;background:#fcfcfb;border:1px solid #ddd;border-radius:8px;padding:10px 12px;box-shadow:0 2px 8px #0002}
-#panel label[hidden]{display:none}#panel h1{font-size:14px;margin:0 0 6px}label{display:flex;gap:6px;align-items:center;margin:3px 0}
+#panel label[hidden]{display:none}#tools{display:flex;gap:6px;margin:8px 0}#tools button{padding:4px 8px;cursor:pointer}
+#measure[aria-pressed=true]{background:#0b0b0b;color:#fff}#dist{margin-bottom:6px}
+.seg{background:#fff;border:1px solid #0b0b0b;border-radius:4px;padding:1px 5px;font-weight:600;white-space:nowrap}
+#panel h1{font-size:14px;margin:0 0 6px}label{display:flex;gap:6px;align-items:center;margin:3px 0}
 i{width:10px;height:10px;border-radius:50%;display:inline-block}input[type=search]{width:100%;box-sizing:border-box;margin-top:8px;padding:5px}
 .muted{color:#6b6a66;font-size:12px}.pop{max-height:240px;overflow:auto;min-width:220px}.pop div{margin-top:6px}
 </style></head><body><div id="map"></div>
 <div id="panel"><h1>__TITLE__</h1><div id="modes"></div><label id="hexrow"><input type="checkbox" id="hex" checked>H3 hexagons (group, hub id)</label>
 <input type="search" id="q" placeholder="node number, line ID or name"><div class="muted" id="count"></div>
+<div id="tools"><button id="measure" aria-pressed="false">Measure distance</button><button id="undo" hidden>Undo</button><button id="clear" hidden>Clear</button></div>
+<div id="dist" hidden></div>
 <div class="muted">Larger dot: 2 or more lines. Black ring: node has conflicting coordinates. Colour: heaviest selected mode at the node.</div></div>
 <script>
 const P=__DATA__;
@@ -76,13 +82,14 @@ const map=L.map("map",{preferCanvas:true,zoomControl:false}).setView([32.0,34.9]
 L.control.zoom({position:"bottomright"}).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
 const layer=L.layerGroup().addTo(map);
+let measuring=false,path;
 const box=document.getElementById("modes"),q=document.getElementById("q");
 G.forEach((g,i)=>box.insertAdjacentHTML("beforeend",`<label><input type="checkbox" checked value="${i}"><i style="background:${g[1]}"></i>${g[0]}</label>`));
 function draw(zoom){
  layer.clearLayers();
  const on=new Set([...box.querySelectorAll("input:checked")].map(e=>+e.value)),s=q.value.trim().toLowerCase();
  const shown=[],seen=new Set();
- const hexLayer=L.layerGroup().addTo(layer);  // added first, so the nodes are drawn above
+ const hexLayer=L.layerGroup().addTo(layer);
  for(const [node,lat,lon,lines,bad] of P){
   const ls=lines.filter(l=>on.has(gi(l[4])));
   if(!ls.length||(s&&!(String(node)===s||ls.some(l=>(l[0]+" "+l[1]+" "+l[2]+" "+l[3]).toLowerCase().includes(s)))))continue;
@@ -90,20 +97,57 @@ function draw(zoom){
   const tip=`<b>Node ${node}</b><br>`+ls.slice(0,6).map(l=>`${esc(l[1]||l[2]||l[0])} · ${esc(l[4])}`).join("<br>")+(ls.length>6?`<br>+${ls.length-6} more`:"");
   const pop=`<div class="pop"><b>Node ${node}</b>`+(bad?"<br>⚠ conflicting coordinates in the input":"")+lines.map(l=>
    `<div><b>${esc(l[1]||l[0])}</b> · ${esc(l[4])}<br><span class="muted">${esc(l[0])}</span><br><span dir="auto">${esc(l[2]||l[3])}</span></div>`).join("")+"</div>";
-  L.circleMarker([lat,lon],{radius:ls.length>1?6:4,weight:bad?3:1,color:bad?"#000":"#fff",fillColor:G[top][1],fillOpacity:.95})
-   .bindTooltip(tip).bindPopup(pop).addTo(layer);
+  const m=L.circleMarker([lat,lon],{radius:ls.length>1?6:4,weight:bad?3:1,color:bad?"#000":"#fff",fillColor:G[top][1],fillOpacity:.95})
+   .bindTooltip(tip).addTo(layer);
+  if(measuring)m.on("click",e=>{L.DomEvent.stopPropagation(e);addPoint(m.getLatLng())});
+  else m.bindPopup(pop);
   shown.push([lat,lon]);seen.add(node);
  }
  if(document.getElementById("hex").checked)for(const [ring,group,hub,name,type,ok,nodes] of H){
   if(!nodes.some(n=>seen.has(n)))continue;
   const tip=`<b>Group ${group}</b><br>Hub ID ${esc(hub)}`+(name?`<br><span dir="auto">${esc(name)}</span>`:"");
   const pop=`<div class="pop">${tip}<br>${ok?esc(type):"not eligible"}<br><span class="muted">Nodes: ${nodes.join(", ")}</span></div>`;
-  L.polygon(ring,{color:ok?"#0b0b0b":"#6b6a66",weight:ok?2:1,fillColor:ok?"#0b0b0b":"#6b6a66",fillOpacity:ok?.18:.08})
-   .bindTooltip(tip,{sticky:true}).bindPopup(pop).addTo(hexLayer);
+  const h=L.polygon(ring,{color:ok?"#0b0b0b":"#6b6a66",weight:ok?2:1,fillColor:ok?"#0b0b0b":"#6b6a66",fillOpacity:ok?.18:.08})
+   .bindTooltip(tip,{sticky:true}).addTo(hexLayer);
+  if(!measuring)h.bindPopup(pop);
+  h.bringToBack();  // under the nodes, so they stay hoverable and clickable
  }
  document.getElementById("count").textContent=`${shown.length} points shown`;
  if(zoom&&shown.length)map.fitBounds(shown,{maxZoom:15,padding:[30,30]});
 }
+// measuring tool: its own pane above the nodes, not interactive so hover and clicks pass through
+map.createPane("measure").style.zIndex=450;map.getPane("measure").style.pointerEvents="none";
+const ruler=L.layerGroup().addTo(map),svg=L.svg({pane:"measure"});
+path=[];
+const $=id=>document.getElementById(id);
+const len=m=>m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(m<10000?2:1)} km`;
+function drawRuler(){
+ ruler.clearLayers();
+ let total=0;
+ if(path.length>1)L.polyline(path,{renderer:svg,color:"#0b0b0b",weight:3,dashArray:"6 5",interactive:false}).addTo(ruler);
+ path.forEach((p,i)=>{
+  L.circleMarker(p,{renderer:svg,radius:4,color:"#0b0b0b",weight:2,fillColor:"#fff",fillOpacity:1,interactive:false}).addTo(ruler);
+  if(!i)return;
+  const d=map.distance(path[i-1],p);total+=d;
+  L.marker([(p.lat+path[i-1].lat)/2,(p.lng+path[i-1].lng)/2],{pane:"measure",interactive:false,
+   icon:L.divIcon({className:"",iconSize:[0,0],html:`<span class="seg">${len(d)}</span>`})}).addTo(ruler);
+ });
+ $("dist").hidden=!measuring;
+ $("dist").innerHTML=path.length>1?`Total: <b>${len(total)}</b> (straight lines)`:"Click the map or a node to set points. Esc to finish.";
+ $("undo").hidden=$("clear").hidden=!path.length;
+}
+function addPoint(p){path.push(p);drawRuler()}
+function setMeasuring(on){
+ measuring=on;$("measure").setAttribute("aria-pressed",on);
+ map.getContainer().style.cursor=on?"crosshair":"";
+ map.closePopup();on?map.doubleClickZoom.disable():map.doubleClickZoom.enable();
+ draw(false);drawRuler();
+}
+$("measure").onclick=()=>setMeasuring(!measuring);
+$("undo").onclick=()=>{path.pop();drawRuler()};
+$("clear").onclick=()=>{path=[];drawRuler()};
+map.on("click",e=>{if(measuring)addPoint(e.latlng)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&measuring)setMeasuring(false)});
 box.onchange=()=>draw(false);document.getElementById("hex").onchange=()=>draw(false);
 if(!H.length)document.getElementById("hexrow").hidden=true;q.oninput=()=>draw(q.value.trim().length>1);
 draw(true);

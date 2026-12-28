@@ -1,4 +1,4 @@
-# The East-N / East-S line: where it came from and what it did to the hubs
+# The East-N / East-S line in the hub data: source and effect on hub types, scores and urgency
 
 **Date:** 2026-12-28 · **Data:** `data/DataPack_V1.1` · **Code:** `a42d363` · **Runs:** `hubs run` with the line and without it, same code, same settings, same seed
 

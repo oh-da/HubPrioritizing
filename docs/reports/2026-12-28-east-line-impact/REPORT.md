@@ -306,13 +306,29 @@ exactly three lines, and RH-GY1 is itself marked `Include = 0`. If it is removed
 be a real plan: the project inventory used by the urgency model holds a BRT project "אשדוד לגן יבנה
 לגדרה" (uid 50013, preliminary design) that is linked to this hub.
 
-**Impact on the other hubs** (merged vs not merged, both without the East line;
-`bilu_merge_all_hubs_before_vs_after.csv`):
+**Impact on the other hubs** (merged vs not merged, both without the East line):
 
 - The list stays at 157 hubs: 15 ארצי, 76 מטרופוליני (75 before), 39 עירוני, 27 Not Hub (28 before).
 - No score changes in the three tiers. 45 Metropolitan hubs of the Tel Aviv area move down one place.
 - Not Hub: 26 of 27 scores rise (up to +0.28), 24 ranks change; this undoes the distortion of B4.
 - Urgency (HubUrgency model) is unchanged for the hub: 77.78 %, with the same three projects.
+
+**The row is now in the data pack** (`data/DataPack_V1.1/is_same_group.csv` and
+`IsSameGroup_V1.1.csv`). Run as a scenario on both versions of the data (`bilu_merge_scenario.xlsx`,
+every hub before and after):
+
+| | With the East line | Without the East line |
+|---|---|---|
+| Bilu hub type | מטרופוליני → מטרופוליני | Not Hub → מטרופוליני |
+| Bilu lines | 3 → 4 | 2 → 3 |
+| Bilu demand | 115,932 → 117,359 | 69,227 → 70,653 |
+| Bilu score | 4.39 → 4.45 | 4.21 as מטרופוליני |
+| Bilu rank among מטרופוליני, Tel Aviv area | 4 → 4 (of 58) | 6 of 51 |
+| Bilu rank among all מטרופוליני | 18 → 15 (of 83) | 23 of 76 |
+| Other hubs: score changed | 0 | 26, all Not Hub |
+| Other hubs: rank in tier and area changed | 0 | 69 (45 מטרופוליני + 24 Not Hub, Tel Aviv area) |
+| Other hubs: overall rank changed | 3 (one place each) | 95 |
+| Hub list | 165, unchanged | 157, unchanged (76 מטרופוליני, 27 Not Hub) |
 
 **Why not raise the 120 m rule?** With `merge_threshold_m=145` for the whole country the groups fall
 from 1,053 to 983, the exported hubs grow from 157 to 168, 20 hubs change membership, 15 are added and
@@ -345,7 +361,7 @@ from 1,053 to 983, the exported hubs grow from 157 to 168, 20 hubs change member
    corrected in `Routes_and_Nodes`.
 5. **Ask for the final network of the strategic plan.** Our data predates the final report by
    14 months; other lines may also differ from the final result.
-6. **Merge the two Bilu groups, and decide on RH-GY1** (B5). Add `521002, 525494, 525015` to
+6. **Decide on RH-GY1** (B5). The row `521002, 525494, 525015` is now in the pack's
    `is_same_group.csv`; the merge restores the Metropolitan tier only if RH-GY1 stays in the network.
 7. **`manual_demand_updates_V1.1.csv`.** Rename it to `manual_demand_updates.csv` (and merge it with the
    reference rows) if the two Modiin rows are meant to apply; today the file is ignored.
@@ -377,5 +393,5 @@ Rows removed: 46 of 5,048 in `All_nodes+lines`, 2 of 270 in `Lines_and_Planned_M
 | `all_hubs_with_vs_without.csv` | every hub: criteria, scores and ranks with and without the line |
 | `east_line_map.png` | the stops and the outcome of each hub group |
 | `strategic_plan_map14_E1.2.png`, `timeline.png` | the source alternative and the dates (A5) |
-| `bilu_groups_map.png`, `bilu_merge_all_hubs_before_vs_after.csv` | the two Bilu groups and the effect of merging them (B5) |
+| `bilu_groups_map.png`, `bilu_merge_scenario.xlsx` | the two Bilu groups, and every hub before and after the merge, with and without the East line (B5) |
 | `East_Line_Impact_Report.docx`, `East_Line_Impact_Report_HE.docx` | the management report, English and Hebrew |

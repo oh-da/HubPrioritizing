@@ -291,7 +291,7 @@ activity_score = normalize_by_tier(log10(passengers_2050))
 
 1. **Line Count per Mode**
    - Each direction = separate line
-   - Diminishing returns for high counts (2nd/3rd lines matter more than 9th)
+   - Linear: every line of a mode counts the same (a square-root form was tested in December 2026 and not adopted; see `docs/full_documentation/05_scoring_methodology.md`, 5.2.2)
 
 2. **Modal Weights**
    - Each mode weighted by service quality
@@ -306,14 +306,13 @@ activity_score = normalize_by_tier(log10(passengers_2050))
 
 **Formula**:
 ```
-service_score = normalize_by_tier(Σ(mode_weight × line_count_with_diminishing_returns) × diversity_bonus)
+service_score = normalize_by_tier(Σ(mode_weight × line_count) × diversity_bonus)
 ```
 
 **Normalization**: Per tier (all hubs of the same tier normalized together, regardless of metro area)
 
 **Rationale**:
 - More modes = better connectivity and resilience
-- First few lines have bigger impact than many lines of same mode
 - Diversity bonus reflects network effects of multimodality
 
 ### 7.3 Location Score (Geographic & Metropolitan)
@@ -528,9 +527,9 @@ HubPrioritizing/
 │   ├── synthetic.py, test_smoke.py
 │   └── fixtures/real/           # place the real exports + golden workbook here (not committed)
 │
-├── scripts/                     # compare_base_layer.py (H3 layer vs shapefile overlay), build_missing_map.py (map of the missing lines and hubs), export_shapefiles.py (a run's hubs and lines as shapefiles), build_nodes_map.py (map of the input network nodes)
+├── scripts/                     # compare_base_layer.py (H3 layer vs shapefile overlay), build_missing_map.py (map of the missing lines and hubs), export_shapefiles.py (a run's hubs and lines as shapefiles), build_nodes_map.py (map of the input network nodes), mode_weight_sensitivity.py (rank movement under alternative mode weights)
 ├── colab/                       # build_notebook.py writes the notebooks: hubs_run, hubs_line_status, hubs_missing_map, hubs_hatzav_layer (the hub layer for the חצב GIS platform)
-└── docs/                        # full_documentation/, DEVIATIONS.md, H3_BASE_LAYER.md, DATA_CONFIGURATION.md, NETWORK_COMPARISON.md, EXPORT_SHAPEFILES.md, HATZAV_LAYER.md, superpowers/ (design specs and plans)
+└── docs/                        # full_documentation/, DEVIATIONS.md, H3_BASE_LAYER.md, DATA_CONFIGURATION.md, NETWORK_COMPARISON.md, EXPORT_SHAPEFILES.md, HATZAV_LAYER.md, MODE_WEIGHTS_RATIONALE_HE.md (why the mode weights are a service hierarchy, not capacity), superpowers/ (design specs and plans)
 ```
 
 ### Module Responsibilities
@@ -1177,6 +1176,7 @@ hubs compare-network --run OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE
 python scripts/build_missing_map.py --compare-dir CMP --run-dir OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE] [--leaflet-dir DIR] [--out-dir DIR] [--run-note TEXT]   # one-page map of the lines and hubs missing on either side, with verdicts; see docs/NETWORK_COMPARISON.md
 python scripts/export_shapefiles.py --run-dir OUT [--lines-file FILE] [--out-dir DIR] [--version NAME] [--no-zip]   # the run's hubs (with type) and lines as shapefiles + zips; see docs/EXPORT_SHAPEFILES.md
 python scripts/build_nodes_map.py --input-dir DIR --out-dir OUT [--run-dir RUN] [--title TEXT] [--tolerance-m M]   # map (H3 hexagons with --run-dir, distance measuring) + CSV of every node with its line names and modes, from the inputs alone
+python scripts/mode_weight_sensitivity.py --run-dir OUT [--out FILE.md]   # how far the ranks move under alternative mode weights; see docs/MODE_WEIGHTS_RATIONALE_HE.md
 hubs runs DIR                            # list the run versions under a directory
 hubs serve [--root DIR]                  # local web page: choose folders, validate, run, compare versions (docs/GUI.md)
 hubs show-config --defaults              # every parameter as YAML

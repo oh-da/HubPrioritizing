@@ -172,9 +172,9 @@ MODE_TO_COLUMN = {
     'Express Bus': None,
 }
 
-# Diminishing returns for multiple lines of same mode
-# Returns factor = 1 / sqrt(line_count)
-MODE_LINE_DIMINISHING_RETURNS = True
+# The service score is linear in the line count of a mode. A square-root form
+# (diminishing returns) was tested in December 2026 and not adopted.
+MODE_LINE_DIMINISHING_RETURNS = False
 
 # Diversity bonus for multiple modes
 # Bonus = (num_modes - 1) * 0.1 (i.e., 10% per additional mode)

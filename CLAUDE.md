@@ -291,7 +291,7 @@ activity_score = normalize_by_tier(log10(passengers_2050))
 
 1. **Line Count per Mode**
    - Each direction = separate line
-   - Diminishing returns for high counts (2nd/3rd lines matter more than 9th)
+   - Linear: every line of a mode counts the same (a square-root form was tested in December 2026 and not adopted; see `docs/full_documentation/05_scoring_methodology.md`, 5.2.2)
 
 2. **Modal Weights**
    - Each mode weighted by service quality
@@ -306,14 +306,13 @@ activity_score = normalize_by_tier(log10(passengers_2050))
 
 **Formula**:
 ```
-service_score = normalize_by_tier(Σ(mode_weight × line_count_with_diminishing_returns) × diversity_bonus)
+service_score = normalize_by_tier(Σ(mode_weight × line_count) × diversity_bonus)
 ```
 
 **Normalization**: Per tier (all hubs of the same tier normalized together, regardless of metro area)
 
 **Rationale**:
 - More modes = better connectivity and resilience
-- First few lines have bigger impact than many lines of same mode
 - Diversity bonus reflects network effects of multimodality
 
 ### 7.3 Location Score (Geographic & Metropolitan)

@@ -63,15 +63,19 @@ Configured in `config.MODE_WEIGHTS`:
 | Funicular | 2.0 |
 | Bus | 1.0 |
 
-### 5.2.2 Diminishing returns per mode
+### 5.2.2 Line count per mode
 
-For each mode the effective line contribution is
+For each mode the line contribution is linear in the number of lines
+(each direction counts as a line):
 
 ```text
-mode_contribution = mode_weight × sqrt(line_count)
+mode_contribution = mode_weight × line_count
 ```
 
-so that the 9th line of a mode counts less than the 2nd.
+A square-root form (`mode_weight × sqrt(line_count)`, diminishing returns for
+many lines of one mode) was tested on the V1.1 data pack in December 2026 and
+not adopted: 92 of the 138 scored hubs kept their rank, the largest move was
+5 places, and the first place changed in one table. The linear form stays.
 
 ### 5.2.3 Modal-diversity bonus
 
@@ -84,7 +88,7 @@ i.e. +10 % per *additional* mode beyond the first.
 ### 5.2.4 Combined formula
 
 ```text
-raw       = diversity_bonus × Σ_modes ( mode_weight × sqrt(line_count) )
+raw       = diversity_bonus × Σ_modes ( mode_weight × line_count )
 service_score = minmax_per_tier(raw, [1, 10])
 ```
 

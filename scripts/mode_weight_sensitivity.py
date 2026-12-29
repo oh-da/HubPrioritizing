@@ -5,6 +5,10 @@ service score, its per-tier normalisation, the Monte Carlo score and ``RankByHub
 under alternative mode-weight sets, and reports how far the ranks move from the run's own
 weights (``config.MODE_WEIGHTS``). The other four criteria are left as the run wrote them.
 
+It then reports, per hub type, the Spearman rank correlation of each criterion with the final
+score, and for the service criterion a bootstrap interval, a permutation p-value and its
+correlation with the other criteria, the number of lines and the number of modes.
+
     python scripts/mode_weight_sensitivity.py --run-dir OUT [--out FILE.md]
 
 The alternative sets are illustrations for the discussion in
@@ -17,13 +21,14 @@ import argparse
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import MODE_WEIGHTS  # noqa: E402
 from src.pipeline.postprocess import rank_by_hubtype_metro  # noqa: E402
-from src.pipeline.scoring import add_mode_score, monte_carlo, normalize_by_type  # noqa: E402
+from src.pipeline.scoring import SCORING_COLS, add_mode_score, monte_carlo, normalize_by_type  # noqa: E402
 
 NOT_HUB = "Not Hub"
 
@@ -73,21 +78,105 @@ def compare(base: pd.DataFrame, alt: pd.DataFrame) -> dict[str, float]:
     }
 
 
+def _spearman(a, b) -> float:
+    """Spearman rank correlation (average ranks for ties); NaN when either side is constant."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return float(pd.Series(np.asarray(a)).rank().corr(pd.Series(np.asarray(b)).rank()))
+
+
+def _bootstrap_ci(a, b, n: int, rng: np.random.Generator) -> tuple[float, float]:
+    """95 % percentile interval of the Spearman correlation over ``n`` resamples of the hubs."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    draws = [_spearman(a[i], b[i]) for i in rng.integers(0, len(a), size=(n, len(a)))]
+    low, high = np.nanpercentile(draws, [2.5, 97.5])
+    return float(low), float(high)
+
+
+def _permutation_p(a, b, n: int, rng: np.random.Generator) -> float:
+    """Two-sided p-value of the Spearman correlation under ``n`` random pairings."""
+    ranks_a = pd.Series(np.asarray(a)).rank().to_numpy()
+    ranks_b = pd.Series(np.asarray(b)).rank().to_numpy()
+    observed = abs(np.corrcoef(ranks_a, ranks_b)[0, 1])
+    hits = sum(abs(np.corrcoef(ranks_a, rng.permutation(ranks_b))[0, 1]) >= observed for _ in range(n))
+    return (1 + hits) / (n + 1)
+
+
+def criterion_spearman(
+    scored: pd.DataFrame, n_boot: int = 4000, n_perm: int = 5000, seed: int = 0
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Spearman correlation of the criteria with the final score, per hub type.
+
+    Args:
+        scored: A scored table (``rescore`` output): ``HubType``, the five ``SCORING_COLS``,
+            ``Average_Simulated_Score``, the ``<mode> Lines`` columns and ``Num_Modes``.
+        n_boot: Bootstrap resamples for the interval of the service criterion.
+        n_perm: Permutations for its p-values.
+        seed: Seed of the resampling.
+
+    Returns:
+        Two tables with one row per hub type. The first holds every criterion against the
+        final score. The second is the service criterion (``score_Norm``) alone: against the
+        final score with a 95 % interval and p-value, against the mean of the other four
+        criteria (the service criterion is part of the final score, so the first figure is
+        partly mechanical), and against each other criterion, the line count and ``Num_Modes``.
+    """
+    rng = np.random.default_rng(seed)
+    final, service = "Average_Simulated_Score", "score_Norm"
+    others = [c for c in SCORING_COLS if c != service]
+    line_cols = [f"{mode} Lines" for mode in MODE_WEIGHTS if f"{mode} Lines" in scored.columns]
+    by_criterion, detail = [], []
+    for hub_type, g in scored[scored["HubType"] != NOT_HUB].groupby("HubType", sort=False):
+        by_criterion.append(
+            {"HubType": hub_type, "hubs": len(g), **{c: round(_spearman(g[c], g[final]), 2) for c in SCORING_COLS}}
+        )
+        rest = g[others].mean(axis=1)
+        low, high = _bootstrap_ci(g[service], g[final], n_boot, rng)
+        detail.append({
+            "HubType": hub_type,
+            "hubs": len(g),
+            "vs_final": round(_spearman(g[service], g[final]), 2),
+            "ci95_low": round(low, 2),
+            "ci95_high": round(high, 2),
+            "p_value": round(_permutation_p(g[service], g[final], n_perm, rng), 4),
+            "vs_other_four": round(_spearman(g[service], rest), 2),
+            "p_other_four": round(_permutation_p(g[service], rest, n_perm, rng), 4),
+            **{f"vs_{c}": round(_spearman(g[service], g[c]), 2) for c in others},
+            "vs_line_count": round(_spearman(g[service], g[line_cols].fillna(0).sum(axis=1)), 2),
+            "vs_Num_Modes": round(_spearman(g[service], g["Num_Modes"]), 2),
+        })
+    return pd.DataFrame(by_criterion), pd.DataFrame(detail)
+
+
+def _markdown(table: pd.DataFrame) -> str:
+    header = "| " + " | ".join(table.columns) + " |\n|" + "---|" * len(table.columns) + "\n"
+    body = "\n".join("| " + " | ".join(str(v) for v in r) + " |" for r in table.itertuples(index=False))
+    return header + body + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run-dir", required=True, type=Path)
-    parser.add_argument("--out", type=Path, help="write the table as Markdown")
+    parser.add_argument("--out", type=Path, help="write the tables as Markdown")
+    parser.add_argument("--bootstrap", type=int, default=4000, help="bootstrap resamples (default 4000)")
+    parser.add_argument("--permutations", type=int, default=5000, help="permutations (default 5000)")
+    parser.add_argument("--seed", type=int, default=0, help="seed of the resampling (default 0)")
     args = parser.parse_args()
 
     results = pd.read_csv(args.run_dir / "hub_prioritization_results.csv")
     base = rescore(results, {})
     rows = [{"scenario": name, **compare(base, rescore(results, w))} for name, w in SCENARIOS.items()]
     table = pd.DataFrame(rows)
-    print(table.to_string(index=False))
+    by_criterion, service = criterion_spearman(base, args.bootstrap, args.permutations, args.seed)
+    sections = [
+        ("Rank movement under alternative mode weights", table),
+        ("Spearman correlation of each criterion with the final score, per hub type", by_criterion),
+        ("Service criterion (score_Norm): Spearman correlations, per hub type", service),
+    ]
+    for title, frame in sections:
+        print(f"\n{title}\n{frame.to_string(index=False)}")
     if args.out:
-        header = "| " + " | ".join(table.columns) + " |\n|" + "---|" * len(table.columns) + "\n"
-        body = "\n".join("| " + " | ".join(str(v) for v in r) + " |" for r in table.itertuples(index=False))
-        args.out.write_text(header + body + "\n", encoding="utf-8")
+        text = "\n".join(f"## {title}\n\n{_markdown(frame)}" for title, frame in sections)
+        args.out.write_text(text, encoding="utf-8")
     return 0
 
 

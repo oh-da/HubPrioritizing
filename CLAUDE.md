@@ -1176,7 +1176,7 @@ hubs compare-network --run OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE
 python scripts/build_missing_map.py --compare-dir CMP --run-dir OUT --agency-gpkg MT_Network.gpkg [--agency-meta FILE] [--leaflet-dir DIR] [--out-dir DIR] [--run-note TEXT]   # one-page map of the lines and hubs missing on either side, with verdicts; see docs/NETWORK_COMPARISON.md
 python scripts/export_shapefiles.py --run-dir OUT [--lines-file FILE] [--out-dir DIR] [--version NAME] [--no-zip]   # the run's hubs (with type) and lines as shapefiles + zips; see docs/EXPORT_SHAPEFILES.md
 python scripts/build_nodes_map.py --input-dir DIR --out-dir OUT [--run-dir RUN] [--title TEXT] [--tolerance-m M]   # map (H3 hexagons with --run-dir, distance measuring) + CSV of every node with its line names and modes, from the inputs alone
-python scripts/mode_weight_sensitivity.py --run-dir OUT [--out FILE.md]   # how far the ranks move under alternative mode weights; see docs/MODE_WEIGHTS_RATIONALE_HE.md
+python scripts/mode_weight_sensitivity.py --run-dir OUT [--out FILE.md]   # how far the ranks move under alternative mode weights, and the Spearman correlation of each criterion with the final score; see docs/MODE_WEIGHTS_RATIONALE_HE.md
 hubs runs DIR                            # list the run versions under a directory
 hubs serve [--root DIR]                  # local web page: choose folders, validate, run, compare versions (docs/GUI.md)
 hubs show-config --defaults              # every parameter as YAML

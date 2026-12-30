@@ -63,3 +63,6 @@ htmlcov/
 # Real sample inputs and golden workbook for regression tests (not committed; see tests/fixtures/README.md)
 tests/fixtures/real/*
 !tests/fixtures/real/.gitkeep
+
+# Run outputs: the H3 cell layer is large and is rewritten by every `hubs run`
+outputs/**/h3_layer.*

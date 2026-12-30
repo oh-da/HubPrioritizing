@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src.config import MODE_WEIGHTS_JUNE_2026
+
 from src.pipeline.scoring import add_mode_score, classify, filter_eligible, monte_carlo, normalize_scores, prepare_scoring_frame
 from tests.golden.conftest import parse_listish
 
@@ -23,7 +25,7 @@ def golden_raw(golden) -> pd.DataFrame:
 
 @pytest.fixture(scope="module")
 def scored(golden_raw) -> pd.DataFrame:
-    df = classify(add_mode_score(prepare_scoring_frame(golden_raw)))
+    df = classify(add_mode_score(prepare_scoring_frame(golden_raw), MODE_WEIGHTS_JUNE_2026, transform="linear"), national_tolerance=0)
     df = filter_eligible(df, enabled=True)
     df = normalize_scores(df)
     return monte_carlo(df, n_iter=10000, seed=42, scope="per_hubtype")

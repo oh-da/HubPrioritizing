@@ -9,21 +9,23 @@ import pytest
 
 from src.pipeline.report import RunReport
 from src.pipeline.run import run_pipeline
-from src.pipeline.settings import PipelineConfig, load_config
+from src.pipeline.settings import load_config
+
+from .conftest import JUNE_2026
 from tests.golden.conftest import parse_listish
 
 
 @pytest.fixture(scope="module")
 def e2e(real_inputs):
     report = RunReport()
-    result = run_pipeline(PipelineConfig(), real_inputs, report)
+    result = run_pipeline(load_config(None, JUNE_2026), real_inputs, report)
     return result, report
 
 
 @pytest.fixture(scope="module")
 def e2e_shp(real_inputs):
     report = RunReport()
-    result = run_pipeline(load_config(None, {"spatial_source": "shapefiles"}), real_inputs, report, allow_missing_layers=True)
+    result = run_pipeline(load_config(None, {**JUNE_2026, "spatial_source": "shapefiles"}), real_inputs, report, allow_missing_layers=True)
     return result, report
 
 
@@ -60,7 +62,7 @@ def test_e2e_legacy_settings_reproduce_golden_scores(real_inputs, golden):
     if not (real_inputs.has("taz") and real_inputs.has("bus_terminals")):
         pytest.skip("TAZ or bus terminals layer not present")
 
-    cfg = load_config(None, {"spatial_source": "shapefiles", "influence_rings": "600,1000,1200", "pop_emp_decay_midpoints": "250,750,1250"})
+    cfg = load_config(None, {**JUNE_2026, "spatial_source": "shapefiles", "influence_rings": "600,1000,1200", "pop_emp_decay_midpoints": "250,750,1250"})
     res = run_pipeline(cfg, real_inputs, RunReport()).results.set_index("group").loc[golden["group"]]
     g = golden.set_index("group")
     legacy_cols = {"pop_0_600": "pop_0_500", "emp_0_600": "emp_0_500", "pop_600_1000": "pop_500_1000", "emp_600_1000": "emp_500_1000", "pop_1000_1200": "pop_1000_1500", "emp_1000_1200": "emp_1000_1500"}

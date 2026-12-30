@@ -223,6 +223,8 @@ def lines_matching_rules(lines_mode: pd.DataFrame, rules: Iterable[LineDropRule]
         subset = lines_mode
         if rule.area is not None and AREA_COL in lines_mode.columns:
             subset = lines_mode[lines_mode[AREA_COL].astype(str).str.strip() == rule.area]
+        if rule.mode is not None:
+            subset = subset[subset[MODE_COL].astype(str).str.strip() == rule.mode]
         drop.extend(k for k in subset[LINE_KEY_COL].astype(str) if pat.search(k))
     return sorted(set(drop))
 

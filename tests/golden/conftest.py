@@ -11,6 +11,15 @@ from src.pipeline.inputs import discover_inputs, read_csv_auto
 
 REFERENCE_DIR = Path(__file__).resolve().parents[2] / "data" / "reference"
 
+# The settings of the June 2026 results the golden workbook holds (before the changes of
+# 30/12/2026: square root of the lines, leveled mode weights, national tolerance, more dropped lines).
+JUNE_2026 = {
+    "mode_lines_transform": "linear",
+    "national_demand_tolerance": 0,
+    "mode_weight_overrides": ["BRT=4", "Cable Line=3", "Funicular=2"],
+    "drop_line_rules": ["Haifa:^m", "Netanya:^LRT15[12]$"],
+}
+
 
 @pytest.fixture(scope="session")
 def real_inputs(request):

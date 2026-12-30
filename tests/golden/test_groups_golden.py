@@ -9,7 +9,9 @@ from src.pipeline.grouping import apply_manual_groups, assign_hub_ids, group_hex
 from src.pipeline.inputs import read_csv_auto, read_excel_sheets, read_shapefile
 from src.pipeline.network import add_mode_line_columns, aggregate_to_hexes, attach_modes, load_nodeslines
 from src.pipeline.report import RunReport
-from src.pipeline.settings import PipelineConfig
+from src.pipeline.settings import load_config
+
+from .conftest import JUNE_2026
 from src.pipeline.spatial_tags import tag_area_and_location
 from tests.golden.conftest import parse_listish
 
@@ -18,7 +20,7 @@ MODE_LINE_COLS = ["BRT Lines", "Cable Line Lines", "Funicular Lines", "HighSpeed
 
 @pytest.fixture(scope="module")
 def groups_real(real_inputs, real_nodeslines, real_lines_mode):
-    cfg = PipelineConfig()
+    cfg = load_config(None, JUNE_2026)
     report = RunReport()
     nodes = attach_modes(load_nodeslines(real_nodeslines), real_lines_mode, cfg.drop_line_rules, report)
     hexes = add_mode_line_columns(aggregate_to_hexes(nodes, cfg.h3_resolution), cfg.per_mode_lines_method)

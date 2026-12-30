@@ -162,7 +162,7 @@ The Colab notebooks and the earlier code this pipeline replaced are on the branc
 
 | Tier | Hebrew | Rule (as implemented) |
 |------|--------|------|
-| **National** | ארצי | high-speed or interurban rail, ≥ 3 lines, ≥ 50,000 passengers/day |
+| **National** | ארצי | high-speed or interurban rail, ≥ 3 lines, ≥ 50,000 passengers/day (≥ 49,500 with the 1 % tolerance) |
 | **Metropolitan** | מטרופוליני | suburban rail / metro / interurban / high-speed, ≥ 3 lines, ≥ 5,000 passengers/day |
 | **Local** | עירוני | BRT or LRT, ≥ 3 lines, ≥ 1,000 passengers/day |
 | Train Station | — | rail modes but ≤ 2 lines |

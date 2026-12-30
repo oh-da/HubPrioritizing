@@ -192,7 +192,10 @@ def run_pipeline(
         pd.DataFrame(groups.drop(columns=groups.geometry.name)),
         apply_eligibility_filter=cfg.apply_eligibility_filter,
         require_non_rail=cfg.require_non_rail_mode,
+        mode_weights=cfg.mode_weights(),
         alpha=cfg.mode_diversity_alpha,
+        line_transform=cfg.mode_lines_transform,
+        national_tolerance=cfg.national_demand_tolerance,
         rings=cfg.influence_rings,
         decay_beta=cfg.distance_decay_beta,
         decay_midpoints=cfg.pop_emp_decay_midpoints or None,
@@ -275,7 +278,9 @@ def write_outputs(result: RunResult, output_dir: Path | str, version: str | None
     if cfg.all_groups_basename:
         from .all_groups import build_all_groups_table, lists_to_text
 
-        all_groups = build_all_groups_table(result.groups, result.results, result.hub_names, cfg.require_non_rail_mode)
+        all_groups = build_all_groups_table(
+            result.groups, result.results, result.hub_names, cfg.require_non_rail_mode, cfg.national_demand_tolerance
+        )
         paths["hub_groups_all"] = out / f"{cfg.all_groups_basename}.csv"
         lists_to_text(all_groups).to_csv(paths["hub_groups_all"], index=False, encoding="utf-8-sig")
         result.report.info("outputs", f"all hub groups written ({len(all_groups)} groups, {int(all_groups['eligible'].sum())} eligible)", path=str(paths["hub_groups_all"]))

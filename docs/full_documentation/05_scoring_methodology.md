@@ -57,25 +57,29 @@ Configured in `config.MODE_WEIGHTS`:
 | Metro | 6.0 |
 | Suburban Rail | 6.0 |
 | LRT | 5.0 |
-| BRT | 4.0 |
-| Cable Line | 3.0 |
+| BRT | 5.0 |
+| Cable Line | 5.0 |
+| Funicular | 5.0 |
 | Express Bus | 3.0 |
-| Funicular | 2.0 |
 | Bus | 1.0 |
+
+BRT, Cable Line and Funicular were leveled with LRT at 5.0 on 30 December 2026
+(before: 4.0, 3.0 and 2.0; `config.MODE_WEIGHTS_JUNE_2026`). `mode_weight_overrides`
+(e.g. `BRT=4,Cable Line=3,Funicular=2`) restores other values for a run.
 
 ### 5.2.2 Line count per mode
 
-For each mode the line contribution is linear in the number of lines
-(each direction counts as a line):
+For each mode the line contribution is the square root of the number of lines
+(each direction counts as a line), so further lines of the same mode add less:
 
 ```text
-mode_contribution = mode_weight × line_count
+mode_contribution = mode_weight × sqrt(line_count)
 ```
 
-A square-root form (`mode_weight × sqrt(line_count)`, diminishing returns for
-many lines of one mode) was tested on the V1.1 data pack in December 2026 and
-not adopted: 92 of the 138 scored hubs kept their rank, the largest move was
-5 places, and the first place changed in one table. The linear form stays.
+The square-root form was adopted on 30 December 2026 (`mode_lines_transform=sqrt`).
+Until then the contribution was linear (`mode_weight × line_count`); a test on the
+V1.1 data pack earlier that month had 92 of the 138 scored hubs keep their rank,
+the largest move 5 places. `mode_lines_transform=linear` restores the linear form.
 
 ### 5.2.3 Modal-diversity bonus
 
@@ -88,7 +92,7 @@ i.e. +10 % per *additional* mode beyond the first.
 ### 5.2.4 Combined formula
 
 ```text
-raw       = diversity_bonus × Σ_modes ( mode_weight × line_count )
+raw       = diversity_bonus × Σ_modes ( mode_weight × sqrt(line_count) )
 service_score = minmax_per_tier(raw, [1, 10])
 ```
 
@@ -96,11 +100,11 @@ Worked example (from `data/README_MODE_LINE_COLUMNS.md`):
 
 | Hub | Composition | Calculation | Raw |
 |-----|-------------|-------------|----:|
-| A | 2 BRT + 1 LRT | (2·4 + 1·5) · 1.1 | 14.3 |
-| B | 4 Metro only | (4·6) · 1.0 | 24.0 |
-| C | 2 LRT + 2 Metro + 1 Suburban Rail | (2·5 + 2·6 + 1·6) · 1.2 | 33.6 |
+| A | 2 BRT + 1 LRT | (√2·5 + √1·5) · 1.1 | 13.3 |
+| B | 4 Metro only | (√4·6) · 1.0 | 12.0 |
+| C | 2 LRT + 2 Metro + 1 Suburban Rail | (√2·5 + √2·6 + √1·6) · 1.2 | 25.9 |
 
-Hub **C** scores highest despite having fewer total lines than B,
+Hub **C** scores highest with only one line more than B,
 because of modal diversity — exactly the intended behaviour.
 
 ---

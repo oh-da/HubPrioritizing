@@ -20,6 +20,18 @@ def test_defaults_reproduce_notebook():
     assert cfg.per_mode_lines_method == "even"
     assert cfg.renormalize_globally is False
     assert LineDropRule(pattern=r"^m", area="Haifa") in cfg.drop_line_rules
+    assert LineDropRule(pattern="", area="Jerusalem", mode="Metro") in cfg.drop_line_rules
+    assert LineDropRule(pattern=r"^East-[NS]$") in cfg.drop_line_rules
+    assert cfg.mode_lines_transform == "sqrt" and cfg.national_demand_tolerance == 0.01
+    assert cfg.mode_weights()["BRT"] == cfg.mode_weights()["Funicular"] == cfg.mode_weights()["Cable Line"] == 5
+
+
+def test_mode_weight_overrides():
+    cfg = load_config(None, {"mode_weight_overrides": "BRT=4,Cable Line=3", "mode_lines_transform": "linear"})
+    assert cfg.mode_weights()["BRT"] == 4 and cfg.mode_weights()["Cable Line"] == 3 and cfg.mode_weights()["LRT"] == 5
+    for bad in ({"mode_weight_overrides": "Tram=4"}, {"mode_weight_overrides": "BRT"}, {"mode_lines_transform": "log"}, {"national_demand_tolerance": 1}):
+        with pytest.raises(ConfigError):
+            load_config(None, bad)
 
 
 def test_yaml_then_set_overrides(tmp_path):
@@ -57,8 +69,8 @@ def test_spatial_source_and_cell_rule():
 
 
 def test_drop_rules_from_strings_and_mappings():
-    cfg = load_config(None, {"drop_line_rules": ["Haifa:^m", {"pattern": "^X$"}]})
-    assert cfg.drop_line_rules == (LineDropRule("^m", "Haifa"), LineDropRule("^X$", None))
+    cfg = load_config(None, {"drop_line_rules": ["Haifa:^m", {"pattern": "^X$"}, {"area": "Jerusalem", "mode": "Metro"}]})
+    assert cfg.drop_line_rules == (LineDropRule("^m", "Haifa"), LineDropRule("^X$", None), LineDropRule("", "Jerusalem", "Metro"))
 
 
 @pytest.mark.parametrize(

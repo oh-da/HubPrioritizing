@@ -1,0 +1,293 @@
+{
+  "version": "V1.1_2026-12-30",
+  "created": "2026-12-30T14:31:56+00:00",
+  "code": {
+    "package": "2.0.0a1",
+    "git_commit": "6932014"
+  },
+  "input_dir": "data/DataPack_V1.1",
+  "reference_dir": "/home/user/HubPrioritizing/data/reference",
+  "inputs": {
+    "nodeslines": {
+      "file": "All_nodes+lines_V1.1.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "1feb2e3674e4c6b27a67b989e299cbb46c26ef6e84b4dbac1f4457dd5e5d3505",
+      "bytes": 421293
+    },
+    "lines_mode": {
+      "file": "Lines_and_Planned_Mode_V1.1.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "e10032f0eace254389264ef085753b2b0e32547039d39b60e8cbe7501d3fc305",
+      "bytes": 14911
+    },
+    "demand": {
+      "file": "Nodes_w_results_V1.1.xlsx",
+      "source": "input",
+      "date": null,
+      "sha256": "5427129fd01e9372fae9ada4bcf079021c37e1f305745c6571706018d6a5e627",
+      "bytes": 8825946
+    },
+    "line_names": {
+      "file": "linesNames_noDuplicates_V1.1.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "40e35374667a725338a87aef2eb74e26bc12a9538ca30bf4bd2dfb4640950b0d",
+      "bytes": 7836
+    },
+    "line_status": {
+      "file": "lines_exploded.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "53352cb2b9d54eab0f5f92b6461f72b6723f0c79ba28d407c6a7ea2f7e2af4d3",
+      "bytes": 2803
+    },
+    "line_corrections": {
+      "file": "BS_lines_V1.1.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "adb9fd7c7e92c34a5b4a55391725e2e298e57c44bb4f11cc09abe264b7e3720b",
+      "bytes": 461
+    },
+    "routes": {
+      "file": "Routes_and_Nodes_V1.1.xlsx",
+      "source": "input",
+      "date": null,
+      "sha256": "66b8af9eaae6de73ecef0acde3c1c259f7708b585cc436af7293cce4700de882",
+      "bytes": 323080
+    },
+    "metro": {
+      "file": "metro_2008.shp",
+      "source": "reference",
+      "date": null,
+      "sha256": "a599489deaf654c508aff497daee247eddb75593d3bffb4b2372844d0f77ebb1",
+      "bytes": 747624
+    },
+    "districts": {
+      "file": "Districts.shp",
+      "source": "reference",
+      "date": null,
+      "sha256": "77b55d71057821ea2d393e2456852b62dee98f0d72a301536038441ce9763af9",
+      "bytes": 2379408
+    },
+    "bus_terminals": {
+      "file": "BUS_TERMINAL_STRAT.shp",
+      "source": "reference",
+      "date": null,
+      "sha256": "c90691e596b0a20742384dc0808653cb50241bb40320d0ee4a0c1576cc2df306",
+      "bytes": 214752
+    },
+    "taz": {
+      "file": "TAZ_1270.shp",
+      "source": "reference",
+      "date": null,
+      "sha256": "230bb31f5bc224907a4c0ea0403aa69d5bac6a1d63385f2b48dc86c052ec7480",
+      "bytes": 3220836
+    },
+    "h3_base": {
+      "file": "h3_base.parquet",
+      "source": "reference",
+      "date": null,
+      "sha256": "f87173e0baf8b2fbee6a1144b65759b5ee3b560c18b514990d9cd27b76f5ee4b",
+      "bytes": 10999955
+    },
+    "hub_names": {
+      "file": "Hubs_Names_H3_exploded_V1.1.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "a2d2b1ca1d74e46f0e21fd3ca14530cfdc31f5a297530f39bd9303273a9efb7f",
+      "bytes": 14449
+    },
+    "line_names_extra": {
+      "file": "line_names_extra.csv",
+      "source": "reference",
+      "date": null,
+      "sha256": "04214788f34615e98e4a191835bd59c205402123f93aa03f785de6b7918f09d3",
+      "bytes": 466
+    },
+    "is_same_group": {
+      "file": "is_same_group.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "f30617f542dbeeb3c31cf4cedb894fa64960c0c109d538f6731666c5984e2304",
+      "bytes": 112
+    },
+    "manual_demand": {
+      "file": "manual_demand_updates.csv",
+      "source": "input",
+      "date": null,
+      "sha256": "7a1b890d27ae24f5c7820c620b96f7b4a588c1411cc5d3bac3cbf3e8fb714222",
+      "bytes": 797
+    },
+    "node_positions": {
+      "file": "node_position_overrides.csv",
+      "source": "reference",
+      "date": null,
+      "sha256": "14dc1128eb1eaaf2e93b23f239f11c64a95a4d624d41c3aad93c4c017370415b",
+      "bytes": 15
+    }
+  },
+  "base_layer": {
+    "file": "h3_base.parquet",
+    "built": "2026-09-17T08:48:47+00:00",
+    "resolution": 10,
+    "sources": {
+      "metro": "a599489deaf6",
+      "districts": "77b55d710578",
+      "bus_terminals": "c90691e596b0",
+      "taz": "230bb31f5bc2"
+    }
+  },
+  "config": {
+    "h3_resolution": 10,
+    "merge_threshold_m": 120,
+    "merge_tolerance_m": 0.1,
+    "drop_line_rules": [
+      {
+        "pattern": "^m",
+        "area": "Haifa",
+        "mode": null
+      },
+      {
+        "pattern": "^LRT15[12]$",
+        "area": "Netanya",
+        "mode": null
+      },
+      {
+        "pattern": "",
+        "area": "Jerusalem",
+        "mode": "Metro"
+      },
+      {
+        "pattern": "^East-[NS]$",
+        "area": null,
+        "mode": null
+      }
+    ],
+    "per_mode_lines_method": "even",
+    "geocode": false,
+    "node_position_tolerance_m": 150.0,
+    "on_node_position_conflict": "warn",
+    "overlay_regions": [
+      "Hadera",
+      "Haifa Metronit"
+    ],
+    "spatial_source": "h3_base",
+    "influence_cell_rule": "fraction",
+    "on_stale_base_layer": "error",
+    "terminal_buffer_m": 200,
+    "influence_rings": [
+      500,
+      1000,
+      1500
+    ],
+    "pop_emp_decay_midpoints": [],
+    "apply_eligibility_filter": true,
+    "require_non_rail_mode": true,
+    "mode_diversity_alpha": 0.1,
+    "mode_lines_transform": "sqrt",
+    "mode_weight_overrides": [],
+    "national_demand_tolerance": 0.01,
+    "distance_decay_beta": 1.5,
+    "mc_iterations": 10000,
+    "mc_seed": 42,
+    "mc_scope": "per_hubtype",
+    "renormalize_globally": false,
+    "output_basename": "hub_prioritization_results",
+    "output_sheet_name": "hubs_final_results",
+    "output_table_name": "טבלה1",
+    "extra_columns": [],
+    "calc_workbook_basename": "hub_scoring_calculation",
+    "all_groups_basename": "hub_groups_all",
+    "network_nodes_basename": "network_nodes",
+    "demand_by_mode_basename": "hub_demand_by_mode",
+    "demand_by_mode_split": "lines",
+    "demand_by_mode_rail": "all",
+    "keep_intermediates": false,
+    "h3_layer_format": "gpkg",
+    "h3_layer_extent": "influence"
+  },
+  "summary": {
+    "hubs": 145,
+    "hub_types": {
+      "מטרופוליני": 61,
+      "עירוני": 40,
+      "Not Hub": 28,
+      "ארצי": 16
+    },
+    "top10": [
+      {
+        "group": 292,
+        "HubNameHE": "תחנת רכבת ירושלים-יצחק נבון",
+        "HubType": "ארצי",
+        "TotalScore_MC": 7.541613869819795
+      },
+      {
+        "group": 496,
+        "HubNameHE": "מרכזית המפרץ",
+        "HubType": "ארצי",
+        "TotalScore_MC": 7.468977221697671
+      },
+      {
+        "group": 645,
+        "HubNameHE": "תחנת רכבת סבידור מרכז",
+        "HubType": "ארצי",
+        "TotalScore_MC": 7.349725439676421
+      },
+      {
+        "group": 287,
+        "HubNameHE": "גבעת התחמושת, י-ם",
+        "HubType": "עירוני",
+        "TotalScore_MC": 7.301716525046073
+      },
+      {
+        "group": 350,
+        "HubNameHE": "צומת בילו/בית חולים קפלן",
+        "HubType": "Not Hub",
+        "TotalScore_MC": 7.002824142810862
+      },
+      {
+        "group": 1027,
+        "HubNameHE": "תחנת רכבת באר שבע מרכז",
+        "HubType": "מטרופוליני",
+        "TotalScore_MC": 6.990909669221553
+      },
+      {
+        "group": 522,
+        "HubNameHE": "תחנת רכבת בת גלים",
+        "HubType": "מטרופוליני",
+        "TotalScore_MC": 6.932509703221658
+      },
+      {
+        "group": 495,
+        "HubNameHE": "מרכזית חוף הכרמל",
+        "HubType": "ארצי",
+        "TotalScore_MC": 6.773477328011499
+      },
+      {
+        "group": 153,
+        "HubNameHE": "רייך/לנטוס, נתניה",
+        "HubType": "Not Hub",
+        "TotalScore_MC": 5.74674675948985
+      },
+      {
+        "group": 43,
+        "HubNameHE": "צומת השרון",
+        "HubType": "Not Hub",
+        "TotalScore_MC": 5.639341320492685
+      }
+    ]
+  },
+  "outputs": {
+    "xlsx": "hub_prioritization_results.xlsx",
+    "csv": "hub_prioritization_results.csv",
+    "calc_xlsx": "hub_scoring_calculation.xlsx",
+    "hub_identity": "hub_identity.csv",
+    "hub_groups_all": "hub_groups_all.csv",
+    "network_nodes": "network_nodes.csv",
+    "demand_by_mode": "hub_demand_by_mode.xlsx",
+    "h3_layer": "h3_layer.gpkg",
+    "run_config": "run_config.json"
+  }
+}

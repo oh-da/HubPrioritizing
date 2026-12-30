@@ -28,7 +28,9 @@ from ..config import (
     ELIGIBILITY_MIN_PASSENGERS,
     MAX_CRITERION_WEIGHT,
     MODE_LINE_COLS,
+    MODE_LINE_TRANSFORM,
     MODE_WEIGHTS,
+    NATIONAL_HUB_DEMAND_TOLERANCE,
     MONTE_CARLO_ITERATIONS,
     MONTE_CARLO_RANDOM_SEED,
     RAIL_ONLY_MODES,
@@ -111,26 +113,36 @@ def prepare_scoring_frame(groups: pd.DataFrame) -> pd.DataFrame:
 # ----------------------------------------------------------------------------------------
 
 
-def mode_service_score(row: Mapping, mode_weights: Mapping[str, float] = MODE_WEIGHTS, alpha: float = 0.1) -> float:
+def mode_service_score(
+    row: Mapping, mode_weights: Mapping[str, float] = MODE_WEIGHTS, alpha: float = 0.1, transform: str = MODE_LINE_TRANSFORM
+) -> float:
+    """Σ over modes of weight x f(lines of the mode), times the diversity bonus.
+
+    ``transform`` 'sqrt' takes f = square root (diminishing returns per mode), 'linear' f = identity.
+    """
+    if transform not in ("sqrt", "linear"):
+        raise ValueError(f"unknown line transform: {transform!r}")
     total = 0.0
     for mode, weight in mode_weights.items():
         col = f"{mode} Lines"
         v = row.get(col)
         if v is not None and pd.notna(v) and v > 0:
-            total += float(v) * float(weight)
+            total += (float(v) ** 0.5 if transform == "sqrt" else float(v)) * float(weight)
     n_modes = row.get("Num_Modes", 1)
     if n_modes is not None and pd.notna(n_modes) and n_modes > 0:
         total *= 1 + alpha * (n_modes - 1)
     return total
 
 
-def add_mode_score(df: pd.DataFrame, mode_weights: Mapping[str, float] = MODE_WEIGHTS, alpha: float = 0.1) -> pd.DataFrame:
-    """``score``: weighted line count with a 10 % bonus per additional mode."""
+def add_mode_score(
+    df: pd.DataFrame, mode_weights: Mapping[str, float] = MODE_WEIGHTS, alpha: float = 0.1, transform: str = MODE_LINE_TRANSFORM
+) -> pd.DataFrame:
+    """``score``: weighted (square root of the) line count with a 10 % bonus per additional mode."""
     out = df.copy()
     mode_cols = [c for c in MODE_LINE_COLS if c in out.columns]
     if "Num_Modes" not in out.columns or (out["Num_Modes"].max() == 0 and mode_cols):
         out["Num_Modes"] = (out[mode_cols] > 0).sum(axis=1).astype(int)
-    out["score"] = [mode_service_score(r, mode_weights, alpha) for r in out.to_dict("records")]
+    out["score"] = [mode_service_score(r, mode_weights, alpha, transform) for r in out.to_dict("records")]
     if "bus_terminal" not in out.columns:
         out["bus_terminal"] = 0
     return out
@@ -146,7 +158,12 @@ def is_rail_only(modes: Iterable[str], rail_only_modes: Iterable[str] = RAIL_ONL
     return bool(modes) and all(m in set(rail_only_modes) for m in modes)
 
 
-def classify(df: pd.DataFrame, require_non_rail: bool = True, min_passengers: float = ELIGIBILITY_MIN_PASSENGERS) -> pd.DataFrame:
+def classify(
+    df: pd.DataFrame,
+    require_non_rail: bool = True,
+    min_passengers: float = ELIGIBILITY_MIN_PASSENGERS,
+    national_tolerance: float = NATIONAL_HUB_DEMAND_TOLERANCE,
+) -> pd.DataFrame:
     """Add ``HubType`` plus the eligibility flags ``is_rail_only`` and ``eligible``.
 
     eligible = demand >= 1000 and >= 2 planned modes (and not rail-only when
@@ -155,7 +172,7 @@ def classify(df: pd.DataFrame, require_non_rail: bool = True, min_passengers: fl
     """
     out = df.copy()
     out["HubType"] = [
-        classify_hub_tier(float(d) if pd.notna(d) else 0.0, m, int(n))
+        classify_hub_tier(float(d) if pd.notna(d) else 0.0, m, int(n), national_tolerance=national_tolerance)
         for d, m, n in zip(out["TotalDemand"], out["Mode_Planned"], out["Total_Unique_Lines"])
     ]
     out["is_rail_only"] = out["Mode_Planned"].map(is_rail_only)
@@ -340,6 +357,8 @@ def score_hubs(
     require_non_rail: bool = True,
     mode_weights: Mapping[str, float] = MODE_WEIGHTS,
     alpha: float = 0.1,
+    line_transform: str = MODE_LINE_TRANSFORM,
+    national_tolerance: float = NATIONAL_HUB_DEMAND_TOLERANCE,
     rings: Sequence[int] = (500, 1000, 1500),
     decay_beta: float = 1.5,
     decay_midpoints: Sequence[float] | None = None,
@@ -350,8 +369,8 @@ def score_hubs(
 ) -> pd.DataFrame:
     """Run steps 1-5 in order on the aggregated groups (sorted by ``group``)."""
     df = prepare_scoring_frame(groups).sort_values("group").reset_index(drop=True)
-    df = add_mode_score(df, mode_weights, alpha)
-    df = classify(df, require_non_rail)
+    df = add_mode_score(df, mode_weights, alpha, line_transform)
+    df = classify(df, require_non_rail, national_tolerance=national_tolerance)
     df = filter_eligible(df, apply_eligibility_filter, report)
     df = normalize_scores(df, rings, decay_beta, report, decay_midpoints)
     return monte_carlo(df, n_iter, seed, scope, report=report)

@@ -7,6 +7,7 @@ from src.pipeline.network import (
     aggregate_to_hexes,
     attach_modes,
     clean_lines_mode,
+    lines_matching_rules,
     load_nodeslines,
 )
 from src.pipeline.report import RunReport
@@ -64,6 +65,26 @@ def test_attach_modes_applies_rules_and_reports_unmatched(nodeslines_df, lines_m
     unmatched = [w for w in report.warnings if "no row" in w.message][0]
     assert unmatched.data["lines"] == ["X9"]
     assert list(merged["Mode_Planned"]).count("LRT") == 3
+
+
+def test_drop_rule_by_area_and_mode_keeps_shared_nodes():
+    """A dropped line takes its own nodes with it; a node other lines serve stays."""
+    lines = pd.DataFrame({
+        "Line_ModelName": ["MTR1", "J1", "T1"],
+        "Mode_Planned": ["Metro", "LRT", "Metro"],
+        "Area": ["Jerusalem", "Jerusalem", "Tel Aviv"],
+    })
+    rows = pd.DataFrame({
+        "node": [1, 2, 2, 3],
+        "LINE_ID": ["MTR1", "MTR1", "J1", "T1"],
+        "X": [220000.0, 220500.0, 220500.0, 180000.0],
+        "Y": [632000.0, 632000.0, 632000.0, 665000.0],
+    })
+    rule = LineDropRule(pattern="", area="Jerusalem", mode="Metro")
+    assert lines_matching_rules(lines, [rule]) == ["MTR1"]
+    merged = attach_modes(load_nodeslines(rows), lines, [rule])
+    assert set(merged["LINE_ID"]) == {"J1", "T1"}  # the Tel Aviv metro is not touched
+    assert set(merged["node"]) == {2, 3}  # node 1 was served by the dropped line only
 
 
 def test_aggregate_to_hexes_counts_lines_per_node_then_sums(nodeslines_df, lines_mode_df):

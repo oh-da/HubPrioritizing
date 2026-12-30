@@ -170,8 +170,8 @@ def _define(wb: Workbook, name: str, ref: str) -> None:
 def eligibility_frame(groups: pd.DataFrame, cfg) -> pd.DataFrame:
     """All groups before the eligibility filter, with ``HubType`` / ``eligible`` as scored."""
     df = prepare_scoring_frame(groups).sort_values("group").reset_index(drop=True)
-    df = add_mode_score(df, alpha=cfg.mode_diversity_alpha)
-    return classify(df, cfg.require_non_rail_mode)
+    df = add_mode_score(df, cfg.mode_weights(), cfg.mode_diversity_alpha, cfg.mode_lines_transform)
+    return classify(df, cfg.require_non_rail_mode, national_tolerance=cfg.national_demand_tolerance)
 
 
 def mc_blocks(scored: pd.DataFrame, cfg) -> list[tuple[str, np.ndarray]]:
@@ -230,6 +230,7 @@ def _write_parameters(wb: Workbook, cfg) -> dict:
 
     section("Step 1 - Hub type (tier) rules")
     param("National (ארצי) minimum passengers", "NationalMinDemand", float(NATIONAL_HUB_MIN_PASSENGERS), "And High-speed or Interurban rail, and at least the minimum lines", INT, True)
+    param("National tolerance below the minimum", "NationalTolerance", float(cfg.national_demand_tolerance), "A hub with demand >= minimum x (1 - tolerance) is still national", "0.0%", True)
     param("Metropolitan (מטרופוליני) minimum passengers", "MetroMinDemand", float(METRO_HUB_MIN_PASSENGERS), "And Suburban rail, Metro, Interurban or High-speed rail, and at least the minimum lines", INT, True)
     param("Local (עירוני) minimum passengers", "LocalMinDemand", float(ELIGIBILITY_MIN_PASSENGERS), "And BRT or LRT, and at least the minimum lines", INT)
     param("Minimum unique lines for a hub tier", "MinLinesTier", 3, "Fewer lines -> 'Train Station' (rail) or 'Not Hub'")
@@ -246,13 +247,15 @@ def _write_parameters(wb: Workbook, cfg) -> dict:
     _define(wb, "CenterKeywords", f"Parameters!$B${kw_start}:$B${row - 1}")
 
     section("Step 3 - Service & modes criterion")
-    param("Diversity bonus per additional mode", "ModeAlpha", float(cfg.mode_diversity_alpha), "score = Σ(lines x mode weight) x (1 + bonus x (modes - 1))", "0%", True)
+    param("Diversity bonus per additional mode", "ModeAlpha", float(cfg.mode_diversity_alpha), "score = Σ(f(lines) x mode weight) x (1 + bonus x (modes - 1))", "0%", True)
+    param("Square root of the lines per mode (1 = yes, 0 = no)", "LinesSqrt", 1 if cfg.mode_lines_transform == "sqrt" else 0, "1: f(lines) = SQRT(lines), diminishing returns; 0: f(lines) = lines; setting mode_lines_transform")
+    weights = cfg.mode_weights()
     mode_refs = {}
     for col in MODE_LINE_COLS:
         mode = col[: -len(" Lines")]
         nm = "W_" + "".join(ch for ch in mode if ch.isalnum())
         mode_refs[col] = nm
-        param(f"Mode weight: {mode}", nm, float(MODE_WEIGHTS.get(mode, 1.0)), "Weight per line (each direction counts as a line)", NUM2, True)
+        param(f"Mode weight: {mode}", nm, float(weights.get(mode, 1.0)), "Weight of the mode (each direction counts as a line)", NUM2, True)
 
     section("Step 5 - Population & jobs criterion")
     param("Distance-decay exponent (beta)", "DecayBeta", float(cfg.distance_decay_beta), "Each ring is divided by midpoint ^ beta", NUM2, True)
@@ -296,7 +299,7 @@ def _write_eligibility(wb: Workbook, pre: pd.DataFrame, names: dict) -> _Sheet:
         ("t_modes", "Modes >= minimum?", 11, "=modes >= MinModes"),
         ("t_rail", "Rail only?", 9, "Every planned mode is Suburban / Interurban rail"),
         ("eligible", "ELIGIBLE", 11, "All tests pass (rail-only test only when RequireNonRail = 1)"),
-        ("hubtype", "Hub type (tier)", 15, "National: HS/Interurban rail + lines >= 3 + demand >= NationalMinDemand\nMetropolitan: Suburban/Metro/Interurban/HS + lines >= 3 + demand >= MetroMinDemand\nLocal: BRT/LRT + lines >= 3 + demand >= LocalMinDemand\nTrain Station: rail with <= 2 lines\nelse Not Hub"),
+        ("hubtype", "Hub type (tier)", 15, "National: HS/Interurban rail + lines >= 3 + demand >= NationalMinDemand x (1 - NationalTolerance)\nMetropolitan: Suburban/Metro/Interurban/HS + lines >= 3 + demand >= MetroMinDemand\nLocal: BRT/LRT + lines >= 3 + demand >= LocalMinDemand\nTrain Station: rail with <= 2 lines\nelse Not Hub"),
     ]
     for i, (k, label, w, com) in enumerate(spec, start=1):
         s.header(i, k, label, w, com)
@@ -322,7 +325,7 @@ def _write_eligibility(wb: Workbook, pre: pd.DataFrame, names: dict) -> _Sheet:
         s.put(row, "eligible", f"=AND({L['t_demand']},{L['t_modes']},OR(RequireNonRail=0,NOT({L['t_rail']})))", fill=FILL_RESULT)
         nat, met, loc = _xl_str(TIER_NATIONAL), _xl_str(TIER_METRO), _xl_str(TIER_LOCAL)
         s.put(row, "hubtype",
-              f"=IF(AND(OR({L['has_hs']}=1,{L['has_iu']}=1),{L['lines']}>=MinLinesTier,{L['demand']}>=NationalMinDemand),{nat},"
+              f"=IF(AND(OR({L['has_hs']}=1,{L['has_iu']}=1),{L['lines']}>=MinLinesTier,{L['demand']}>=NationalMinDemand*(1-NationalTolerance)),{nat},"
               f"IF(AND(OR({L['has_sub']}=1,{L['has_metro']}=1,{L['has_iu']}=1,{L['has_hs']}=1),{L['lines']}>=MinLinesTier,{L['demand']}>=MetroMinDemand),{met},"
               f"IF(AND(OR({L['has_brt']}=1,{L['has_lrt']}=1),{L['lines']}>=MinLinesTier,{L['demand']}>=LocalMinDemand),{loc},"
               f"IF(AND(OR({L['has_iu']}=1,{L['has_hs']}=1,{L['has_sub']}=1),{L['lines']}<MinLinesTier),\"Train Station\",\"Not Hub\"))))",
@@ -385,7 +388,7 @@ def _write_location(wb, scored, names, elig) -> _Sheet:
 
 def _write_service(wb, scored, names, elig, mode_refs) -> _Sheet:
     s = _Sheet(wb, "3_Service", "Criterion 2 - Service & hierarchy of modes",
-               "Raw = Σ(lines of a mode x mode weight) x (1 + ModeAlpha x (number of modes - 1)). Line counts per mode come from the network (each direction is a line). Row 3 = mode weights from Parameters.", len(scored))
+               "Raw = Σ(f(lines of a mode) x mode weight) x (1 + ModeAlpha x (number of modes - 1)); f = square root when LinesSqrt = 1, else the count itself. Line counts per mode come from the network (each direction is a line). Row 3 = mode weights from Parameters.", len(scored))
     _hub_columns(s, scored, names, elig)
     mode_cols = [c for c in MODE_LINE_COLS if c in scored.columns]
     col = 4
@@ -397,7 +400,7 @@ def _write_service(wb, scored, names, elig, mode_refs) -> _Sheet:
         col += 1
     first, lastm = get_column_letter(4), get_column_letter(col - 1)
     s.header(col, "nmodes", "Modes with lines", 9, "Number of mode columns with more than 0 lines")
-    s.header(col + 1, "weighted", "Weighted lines", 11, "Σ lines x mode weight (row 3)")
+    s.header(col + 1, "weighted", "Weighted lines", 11, "Σ f(lines) x mode weight (row 3)")
     s.header(col + 2, "mult", "Diversity multiplier", 10, "1 + ModeAlpha x (modes - 1)")
     s.header(col + 3, "raw", "Service score (raw)", 11, "Weighted lines x diversity multiplier")
     _norm_columns(s, col + 4, "raw", "norm", "score_Norm (1-10)")
@@ -408,7 +411,7 @@ def _write_service(wb, scored, names, elig, mode_refs) -> _Sheet:
             s.put(row, c, _v(rd[c]) or 0, F_INPUT, "0.##")
         L = lambda k: f"{s.letter(k)}{row}"  # noqa: E731
         s.put(row, "nmodes", f'=COUNTIF({first}{row}:{lastm}{row},">0")')
-        s.put(row, "weighted", f"=SUMPRODUCT({first}{row}:{lastm}{row},${first}$3:${lastm}$3)", fmt=NUM2)
+        s.put(row, "weighted", f"=IF(LinesSqrt=1,SUMPRODUCT(SQRT({first}{row}:{lastm}{row}),${first}$3:${lastm}$3),SUMPRODUCT({first}{row}:{lastm}{row},${first}$3:${lastm}$3))", fmt=NUM2)
         s.put(row, "mult", f"=IF({L('nmodes')}>0,1+ModeAlpha*({L('nmodes')}-1),1)", fmt=NUM2)
         s.put(row, "raw", f"={L('weighted')}*{L('mult')}", fmt=NUM2)
     return s

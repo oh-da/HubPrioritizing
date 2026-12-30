@@ -19,7 +19,7 @@ import geopandas as gpd
 import h3
 import pandas as pd
 
-from ..config import CRS_ISRAEL_TM, CRS_WGS84, ELIGIBILITY_MIN_MODES, ELIGIBILITY_MIN_PASSENGERS
+from ..config import CRS_ISRAEL_TM, CRS_WGS84, ELIGIBILITY_MIN_MODES, ELIGIBILITY_MIN_PASSENGERS, NATIONAL_HUB_DEMAND_TOLERANCE
 from .network import LINE_COL, MODE_COL, NODE_COL
 from .postprocess import hub_name_lookup
 from .scoring import classify, prepare_scoring_frame
@@ -64,6 +64,7 @@ def build_all_groups_table(
     results: pd.DataFrame,
     hub_names: pd.DataFrame | None,
     require_non_rail: bool,
+    national_tolerance: float = NATIONAL_HUB_DEMAND_TOLERANCE,
 ) -> pd.DataFrame:
     """One row per hub group, before any eligibility filter.
 
@@ -74,6 +75,7 @@ def build_all_groups_table(
             groups that were not scored).
         hub_names: the optional ``h3_index -> HubNameHE`` table.
         require_non_rail: the run's ``require_non_rail_mode`` setting.
+        national_tolerance: the run's ``national_demand_tolerance`` setting.
 
     Returns:
         The columns of :data:`ALL_GROUPS_COLUMNS`. ``Mode_Planned`` and ``Line_Unique`` stay
@@ -82,7 +84,7 @@ def build_all_groups_table(
         ``src/config.py``.
     """
     coords = _centroids(groups)
-    frame = classify(prepare_scoring_frame(pd.DataFrame(groups.drop(columns=groups.geometry.name))), require_non_rail)
+    frame = classify(prepare_scoring_frame(pd.DataFrame(groups.drop(columns=groups.geometry.name))), require_non_rail, national_tolerance=national_tolerance)
     frame = frame.join(coords[["x_itm", "y_itm"]]).assign(x=coords["x"], y=coords["y"])
     frame["HubNameHE"] = hub_name_lookup(frame, hub_names)
     frame["n_modes"] = frame["Mode_Planned"].map(len)

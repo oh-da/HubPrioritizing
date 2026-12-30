@@ -92,7 +92,7 @@ others are listed in the [Code Reference appendix](appendix_code_reference.md).
 | Minimum daily passengers for a hub | **1,000** | `config.ELIGIBILITY_MIN_PASSENGERS` |
 | Minimum number of mass-transit modes | **2** | `config.ELIGIBILITY_MIN_MODES` |
 | Require ≥ 1 non-rail mass-transit mode? | **True** | `config.REQUIRE_NON_RAIL_MODE` |
-| National tier threshold | **≥ 50,000 pax/day** | `config.NATIONAL_HUB_MIN_PASSENGERS` |
+| National tier threshold | **≥ 50,000 pax/day**, less a 1 % tolerance (≥ 49,500) | `config.NATIONAL_HUB_MIN_PASSENGERS`, `NATIONAL_HUB_DEMAND_TOLERANCE` |
 | Metropolitan tier threshold | **5,000 – 50,000 pax/day** | `config.METRO_HUB_MIN_PASSENGERS` |
 | Monte Carlo iterations | **10,000** | `config.MONTE_CARLO_ITERATIONS` |
 | Max weight per criterion (MC) | **0.5 (50 %)** | `config.MAX_CRITERION_WEIGHT` |

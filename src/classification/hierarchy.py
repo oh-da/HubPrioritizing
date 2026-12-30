@@ -11,6 +11,7 @@ from ..config import (
     TIER_NATIONAL,
     TIER_METRO,
     TIER_LOCAL,
+    NATIONAL_HUB_DEMAND_TOLERANCE,
     NATIONAL_HUB_MIN_PASSENGERS,
     METRO_HUB_MIN_PASSENGERS,
     get_tier_from_ridership,
@@ -27,6 +28,7 @@ def classify_hub_tier(
     tier_national: str = TIER_NATIONAL,
     tier_metro: str = TIER_METRO,
     tier_local: str = TIER_LOCAL,
+    national_tolerance: float = NATIONAL_HUB_DEMAND_TOLERANCE,
 ) -> str:
     """
     Classify a single hub into hierarchy tier based on modes, lines, and ridership.
@@ -35,7 +37,7 @@ def classify_hub_tier(
     1. National (ארצי):
        - Has HighSpeed Rail OR Interurban Rail
        - AND ≥3 lines
-       - AND ≥50,000 passengers/day
+       - AND ≥50,000 passengers/day, less ``national_tolerance`` (1 % -> ≥49,500)
 
     2. Regional (מטרופוליני):
        - Has Suburban Rail OR Metro OR Interurban Rail OR HighSpeed Rail
@@ -61,6 +63,7 @@ def classify_hub_tier(
         tier_national: National tier label
         tier_metro: Metropolitan tier label
         tier_local: Local tier label
+        national_tolerance: Share below the national minimum that still counts as national
 
     Returns:
         Tier name (Hebrew) or "Train Station" or "Not Hub"
@@ -77,8 +80,9 @@ def classify_hub_tier(
     has_lrt = 'LRT' in modes
     has_rail = 'Rail' in modes  # Generic rail
 
-    # National: (HighSpeed OR Interurban) AND ≥3 lines AND ≥50k demand
-    if (has_highspeed or has_interurban or (has_rail and num_lines >= 3)) and (num_lines >= 3) and (total_demand >= 50000):
+    # National: (HighSpeed OR Interurban) AND ≥3 lines AND ≥50k demand (less the tolerance)
+    national_min = NATIONAL_HUB_MIN_PASSENGERS * (1 - national_tolerance)
+    if (has_highspeed or has_interurban or (has_rail and num_lines >= 3)) and (num_lines >= 3) and (total_demand >= national_min):
         return tier_national
 
     # Regional: (Suburban OR Metro OR Interurban OR HighSpeed) AND ≥3 lines AND ≥5000 demand

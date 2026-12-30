@@ -6,6 +6,7 @@ import importlib.util
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "mode_weight_sensitivity.py"
 
@@ -39,8 +40,8 @@ def test_no_override_is_the_baseline():
     stats = mod.compare(base, mod.rescore(_results(), {}))
     assert stats["unchanged"] == stats["hubs"] == 4
     assert stats["max_shift"] == 0
-    # 6 BRT x 4 + 1 Metro x 6 = 30, +10 % for the second mode
-    assert base.loc[base["group"] == 1, "score"].iloc[0] == 33.0
+    # (sqrt(6) BRT x 5 + sqrt(1) Metro x 6), +10 % for the second mode
+    assert base.loc[base["group"] == 1, "score"].iloc[0] == pytest.approx((6**0.5 * 5 + 6) * 1.1)
 
 
 def test_equal_weights_change_the_order():

@@ -66,8 +66,10 @@ def test_prepare_and_mode_score(groups):
     row = df[df["group"] == 2].iloc[0]
     assert row["Total_Unique_Lines"] == 4 and row["RegionLocation"] == 0  # Tel Aviv core: 0 * 3
     assert row["Mode_Planned"] == ["HighSpeed Rail", "LRT"]
-    # score = (2*8 + 2*5) * (1 + 0.1*(2-1)) with config MODE_WEIGHTS
-    assert row["score"] == pytest.approx((2 * 8 + 2 * 5) * 1.1)
+    # score = (sqrt(2)*8 + sqrt(2)*5) * (1 + 0.1*(2-1)) with config MODE_WEIGHTS
+    assert row["score"] == pytest.approx((2**0.5 * 8 + 2**0.5 * 5) * 1.1)
+    linear = add_mode_score(prepare_scoring_frame(groups), transform="linear")
+    assert linear[linear["group"] == 2].iloc[0]["score"] == pytest.approx((2 * 8 + 2 * 5) * 1.1)
     assert df[df["group"] == 0].iloc[0]["RegionLocation"] == 2  # Haifa inner ring: 1 * 2
 
 

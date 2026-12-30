@@ -95,6 +95,9 @@ NON_RAIL_TRANSIT_MODES = {
 
 # National tier (ארצי)
 NATIONAL_HUB_MIN_PASSENGERS = 50000  # Typically >100,000 in practice
+# A hub whose demand is within this share below the national minimum still counts as
+# national (0.01 -> 49,500 passengers/day); 0 = the strict threshold of June 2026.
+NATIONAL_HUB_DEMAND_TOLERANCE = 0.01
 
 # Metropolitan tier (מטרופוליני)
 METRO_HUB_MIN_PASSENGERS = 5000
@@ -135,10 +138,11 @@ ACTIVITY_SCORE_LOG_BASE = 10
 # 2. SERVICE & HIERARCHY OF MODES SCORE
 # Modal weights (based on notebook implementation)
 # 22/12/2025 Updated in a new order - Metro and Suburban leveled to 6.0, all mode under were upped by 1.0
+# 30/12/2026 BRT, LRT, Cable Line and Funicular leveled to 5.0
 MODE_WEIGHTS = {
-    'Funicular': 2.0,
-    'Cable Line': 3.0,
-    'BRT': 4.0,
+    'Funicular': 5.0,
+    'Cable Line': 5.0,
+    'BRT': 5.0,
     'LRT': 5.0,
     'Metro': 6.0,
     'Suburban Rail': 6.0,
@@ -172,9 +176,13 @@ MODE_TO_COLUMN = {
     'Express Bus': None,
 }
 
-# The service score is linear in the line count of a mode. A square-root form
-# (diminishing returns) was tested in December 2026 and not adopted.
-MODE_LINE_DIMINISHING_RETURNS = False
+# Mode weights of the June 2026 results (before the leveling of 30/12/2026); pass them as
+# mode_weight_overrides to reproduce an earlier run.
+MODE_WEIGHTS_JUNE_2026 = {**MODE_WEIGHTS, 'Funicular': 2.0, 'Cable Line': 3.0, 'BRT': 4.0}
+
+# How the line count of a mode enters the service score: 'sqrt' = mode weight x sqrt(lines)
+# (diminishing returns, adopted 30/12/2026); 'linear' = mode weight x lines (June 2026).
+MODE_LINE_TRANSFORM = "sqrt"
 
 # Diversity bonus for multiple modes
 # Bonus = (num_modes - 1) * 0.1 (i.e., 10% per additional mode)

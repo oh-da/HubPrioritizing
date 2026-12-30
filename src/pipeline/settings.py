@@ -21,8 +21,11 @@ from ..config import (
     H3_RESOLUTION,
     HUB_MERGE_THRESHOLD_M,
     HUB_MERGE_TOLERANCE_M,
+    MODE_LINE_TRANSFORM,
+    MODE_WEIGHTS,
     MONTE_CARLO_ITERATIONS,
     MONTE_CARLO_RANDOM_SEED,
+    NATIONAL_HUB_DEMAND_TOLERANCE,
     REQUIRE_NON_RAIL_MODE,
     TERMINAL_PROXIMITY_DISTANCE_M,
 )
@@ -34,13 +37,15 @@ class ConfigError(ValueError):
 
 @dataclass(frozen=True)
 class LineDropRule:
-    """Drop lines whose ``Line_ModelName`` matches ``pattern`` within ``area``.
+    """Drop lines whose ``Line_ModelName`` matches ``pattern`` within ``area`` and ``mode``.
 
-    ``area`` matches the ``Area`` column of the lines file; ``None`` means any area.
+    ``area`` matches the ``Area`` column of the lines file and ``mode`` its ``Mode_Planned``
+    column; ``None`` means any. An empty ``pattern`` matches every line of the area / mode.
     """
 
     pattern: str
     area: str | None = None
+    mode: str | None = None
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,8 @@ class PipelineConfig:
     drop_line_rules: tuple[LineDropRule, ...] = (
         LineDropRule(pattern=r"^m", area="Haifa"),  # old Metronit lines
         LineDropRule(pattern=r"^LRT15[12]$", area="Netanya"),
+        LineDropRule(pattern="", area="Jerusalem", mode="Metro"),  # Jerusalem metro lines
+        LineDropRule(pattern=r"^East-[NS]$"),  # eastern LRT (Tel Aviv)
     )
     # 'even' = notebook workaround (split Line_Nunique evenly across modes present);
     # 'exact' = count lines per mode from the node x line rows.
@@ -89,6 +96,12 @@ class PipelineConfig:
     apply_eligibility_filter: bool = True
     require_non_rail_mode: bool = REQUIRE_NON_RAIL_MODE
     mode_diversity_alpha: float = 0.1
+    # 'sqrt' = mode weight x sqrt(lines of the mode); 'linear' = mode weight x lines (June 2026).
+    mode_lines_transform: str = MODE_LINE_TRANSFORM
+    # Changes to config.MODE_WEIGHTS as 'mode=weight' entries, e.g. ('BRT=4', 'Cable Line=3').
+    mode_weight_overrides: tuple[str, ...] = ()
+    # Share below the national minimum demand that still counts as national (0 = strict).
+    national_demand_tolerance: float = NATIONAL_HUB_DEMAND_TOLERANCE
     distance_decay_beta: float = 1.5
     mc_iterations: int = MONTE_CARLO_ITERATIONS
     mc_seed: int = MONTE_CARLO_RANDOM_SEED
@@ -129,12 +142,30 @@ class PipelineConfig:
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
 
+    def mode_weights(self) -> dict[str, float]:
+        """``config.MODE_WEIGHTS`` with ``mode_weight_overrides`` applied."""
+        weights = dict(MODE_WEIGHTS)
+        for item in self.mode_weight_overrides:
+            mode, sep, value = str(item).partition("=")
+            try:
+                if not sep or mode.strip() not in MODE_WEIGHTS:
+                    raise ValueError
+                weights[mode.strip()] = float(value)
+            except ValueError as exc:
+                raise ConfigError(f"mode_weight_overrides: expected 'mode=weight' with a known mode, got {item!r}") from exc
+        return weights
+
     def to_json(self) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
 
     def validate(self) -> None:
         if self.per_mode_lines_method not in ("even", "exact"):
             raise ConfigError("per_mode_lines_method must be 'even' or 'exact'")
+        if self.mode_lines_transform not in ("sqrt", "linear"):
+            raise ConfigError("mode_lines_transform must be 'sqrt' or 'linear'")
+        if not 0 <= self.national_demand_tolerance < 1:
+            raise ConfigError("national_demand_tolerance must be in [0, 1)")
+        self.mode_weights()
         if self.mc_scope not in ("per_hubtype", "all_hubs"):
             raise ConfigError("mc_scope must be 'per_hubtype' or 'all_hubs'")
         if self.spatial_source not in ("shapefiles", "h3_base"):
@@ -223,7 +254,7 @@ def _coerce_rule(value: Any) -> LineDropRule:
     if isinstance(value, LineDropRule):
         return value
     if isinstance(value, Mapping):
-        return LineDropRule(pattern=str(value["pattern"]), area=value.get("area"))
+        return LineDropRule(pattern=str(value.get("pattern", "")), area=value.get("area"), mode=value.get("mode"))
     if isinstance(value, str):
         # "Haifa:^m" or "^m"
         if ":" in value:

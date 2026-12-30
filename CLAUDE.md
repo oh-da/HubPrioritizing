@@ -291,12 +291,12 @@ activity_score = normalize_by_tier(log10(passengers_2050))
 
 1. **Line Count per Mode**
    - Each direction = separate line
-   - Linear: every line of a mode counts the same (a square-root form was tested in December 2026 and not adopted; see `docs/full_documentation/05_scoring_methodology.md`, 5.2.2)
+   - Square root: a mode contributes weight × √(its lines), so further lines of the same mode add less (`mode_lines_transform=sqrt`, adopted 30 December 2026; `linear` is the June 2026 form; see `docs/full_documentation/05_scoring_methodology.md`, 5.2.2)
 
 2. **Modal Weights**
    - Each mode weighted by service quality
    - Higher capacity modes receive higher weights
-   - Weights: Rail > Metro > Light Rail > BRT > Local Bus
+   - Weights: HighSpeed Rail 8, Interurban Rail 7, Suburban Rail 6, Metro 6, LRT = BRT = Cable Line = Funicular 5 (`mode_weight_overrides` changes them for a run)
 
 3. **Diversity Bonus**
    - 2nd mode: +10%
@@ -306,7 +306,7 @@ activity_score = normalize_by_tier(log10(passengers_2050))
 
 **Formula**:
 ```
-service_score = normalize_by_tier(Σ(mode_weight × line_count) × diversity_bonus)
+service_score = normalize_by_tier(Σ(mode_weight × sqrt(line_count)) × diversity_bonus)
 ```
 
 **Normalization**: Per tier (all hubs of the same tier normalized together, regardless of metro area)
@@ -1097,6 +1097,12 @@ The pipeline is a chain of pure DataFrame stages under `src/pipeline/`, each rec
 ## 19. Document Maintenance
 
 ### Version History
+- **v2.4** (2026-12-30): Scoring definitions of the DataPack V1.1 run
+  - Excluded lines: every Jerusalem line whose `Mode_Planned` is Metro (6 lines in V1.1) and `East-N` / `East-S`; `LineDropRule` gained a `mode` field
+  - Service criterion: mode weight × square root of the mode's lines (`mode_lines_transform`); BRT, LRT, Cable Line and Funicular all weigh 5 (`mode_weight_overrides` for other values, `config.MODE_WEIGHTS_JUNE_2026` for the earlier ones)
+  - National tier: demand within 1 % below 50,000 still counts (`national_demand_tolerance`)
+  - The golden tests pin the June 2026 settings (`tests/golden/conftest.py::JUNE_2026`)
+  - Section 15 still describes the June 2026 exports; the V1.1 run of this date is under `outputs/run_V1.1_2026-12-30/`
 - **v2.3** (2026-12-06): Hub layer for the חצב GIS platform
   - `colab/hubs_hatzav_layer.ipynb` turns `hub_prioritization_results.xlsx` into the point shapefile of the חצב spec (מפרט שכבת מרכזי תחבורה משולבים, גירסה 1): ITM, UTF-8, 27 fields, no empty value; step by step, each step printing what it filled; self-contained (no clone of the repository)
   - `OBJECTID` is a text key of the hub's H3 cells (number of cells, then the sorted 15-character cells), stable while the cells are; `District` from `data/reference/Districts.shp` (downloaded from GitHub when the notebook runs outside a checkout), `Authority` / `AuthorityC` from a municipal layer, `Address` by reverse geocoding with a cache file, `Comments` = `HubTypeHE`; the six fields the project has no data for are -1
@@ -1151,7 +1157,7 @@ This document should be updated when:
 
 ### Key Thresholds
 - **Hub eligibility**: ≥1,000 passengers/day + ≥2 mass-transit modes
-- **National tier**: ≥50,000 passengers/day
+- **National tier**: ≥50,000 passengers/day, less a 1 % tolerance (≥49,500; `national_demand_tolerance`)
 - **Metropolitan tier**: 5,000–50,000 passengers/day
 - **Local tier**: <5,000 passengers/day
 
@@ -1160,6 +1166,7 @@ This document should be updated when:
 - **Hub merge distance**: 120 m edge-to-edge
 - **Monte Carlo iterations**: 10,000, seed 42, per hub type
 - **Max criterion weight**: 50% (on the raw draw)
+- **Excluded lines** (`drop_line_rules`): old Haifa Metronit (`m…`), Netanya `LRT151`/`LRT152`, Jerusalem lines with `Mode_Planned` = Metro, `East-N`/`East-S`; their own nodes leave with their demand, shared nodes stay whole
 - **Score range**: 1–10 (normalized per tier)
 - **Catchment rings**: 0–500, 500–1000, 1000–1500 meters (configurable: `influence_rings`)
 - **Bus terminal buffer**: 200 m (baked into the base layer)
@@ -1214,6 +1221,6 @@ For questions about:
 
 ---
 
-**Last Updated**: 2026-12-06
-**Document Version**: 2.3
+**Last Updated**: 2026-12-30
+**Document Version**: 2.4
 **Status**: One-command pipeline on the H3 base layer, with network comparison against מנהל התכנון

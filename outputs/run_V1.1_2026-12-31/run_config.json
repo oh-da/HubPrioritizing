@@ -1,0 +1,69 @@
+{
+  "h3_resolution": 10,
+  "merge_threshold_m": 120,
+  "merge_tolerance_m": 0.1,
+  "drop_line_rules": [
+    {
+      "pattern": "^m",
+      "area": "Haifa",
+      "mode": null
+    },
+    {
+      "pattern": "^LRT15[12]$",
+      "area": "Netanya",
+      "mode": null
+    },
+    {
+      "pattern": "",
+      "area": "Jerusalem",
+      "mode": "Metro"
+    },
+    {
+      "pattern": "^East-[NS]$",
+      "area": null,
+      "mode": null
+    }
+  ],
+  "per_mode_lines_method": "even",
+  "geocode": false,
+  "node_position_tolerance_m": 150.0,
+  "on_node_position_conflict": "warn",
+  "overlay_regions": [
+    "Hadera",
+    "Haifa Metronit"
+  ],
+  "spatial_source": "h3_base",
+  "influence_cell_rule": "fraction",
+  "on_stale_base_layer": "error",
+  "terminal_buffer_m": 200,
+  "influence_rings": [
+    500,
+    1000,
+    1500
+  ],
+  "pop_emp_decay_midpoints": [],
+  "apply_eligibility_filter": true,
+  "require_non_rail_mode": true,
+  "mode_diversity_alpha": 0.1,
+  "mode_lines_transform": "sqrt",
+  "mode_weight_overrides": [],
+  "national_demand_tolerance": 0.01,
+  "distance_decay_beta": 1.5,
+  "mc_iterations": 10000,
+  "mc_seed": 42,
+  "mc_scope": "per_hubtype",
+  "renormalize_globally": false,
+  "output_basename": "hub_prioritization_results",
+  "output_sheet_name": "hubs_final_results",
+  "output_table_name": "טבלה1",
+  "extra_columns": [],
+  "calc_workbook_basename": "hub_scoring_calculation",
+  "all_groups_basename": "hub_groups_all",
+  "network_nodes_basename": "network_nodes",
+  "demand_by_mode_basename": "hub_demand_by_mode",
+  "demand_by_mode_split": "lines",
+  "demand_by_mode_rail": "all",
+  "keep_intermediates": false,
+  "h3_layer_format": "gpkg",
+  "h3_layer_extent": "influence"
+}
